@@ -249,7 +249,7 @@ private fun SeasonsPanel(database: WinnerDatabase) {
                 name = ""
             }
         }, enabled = competitionId != null && divisionId != null && name.isNotBlank()) { Text("Criar temporada da divisão") }
-        HorizontalDivider()
+        HorizontalHorizontalDivider()
         Text("Temporadas cadastradas")
         seasons.forEach { season ->
             val divisionName = divisions.firstOrNull { it.id == season.divisionId }?.name ?: "Sem divisão"
@@ -257,7 +257,7 @@ private fun SeasonsPanel(database: WinnerDatabase) {
         }
         Text("Inscrever equipes na temporada selecionada")
         teams.forEach { team -> Button(onClick = { val id = seasonId; if (id != null) scope.launch { database.competitionEntryDao().insert(CompetitionEntry(seasonId = id, teamId = team.id)); message = "Equipe inscrita." } }, enabled = seasonId != null) { Text("Inscrever ${team.name}") } }
-        Divider()
+        HorizontalDivider()
         Text("Encerrar temporada e aplicar acessos/rebaixamentos", style = MaterialTheme.typography.titleMedium)
         OutlinedTextField(currentName, { currentName = it }, label = { Text("Nome da temporada concluída") }, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(nextName, { nextName = it }, label = { Text("Nome da próxima temporada") }, modifier = Modifier.fillMaxWidth())
@@ -313,7 +313,7 @@ private fun MatchesPanel(database: WinnerDatabase) {
             }
         }, enabled = seasonId != null) { Text("Gerar final dos playoffs") }
         if (message.isNotBlank()) Text(message)
-        Divider()
+        HorizontalDivider()
         Text("Criar partida manualmente")
         Text("Mandante")
         teams.forEach { t -> Button(onClick = { homeId = t.id }) { Text(if (homeId == t.id) "✓ ${t.name}" else t.name) } }
