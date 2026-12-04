@@ -56,6 +56,19 @@ abstract class WinnerDatabase : RoomDatabase() {
                 }
             }
         }
+        private val DEFAULT_DATA_CALLBACK = object : RoomDatabase.Callback() {
+            override fun onCreate(db: SupportSQLiteDatabase) {
+                super.onCreate(db)
+                db.execSQL("INSERT INTO federations (id, name, country, logoUri, isDefault) VALUES (1, 'Federação Padrão do Jogo', '', NULL, 1)")
+                db.execSQL("INSERT INTO league_divisions (federationId, tier, name, clubsCount, regularRounds, promotionSpots, titlePlayoffSpots, relegationSpots, promotionTargetTier, relegationTargetTier, seasonFormat) VALUES (1, 1, '1st Division', 10, 18, 0, 4, 4, NULL, 2, 'double_round_robin')")
+                db.execSQL("INSERT INTO league_divisions (federationId, tier, name, clubsCount, regularRounds, promotionSpots, titlePlayoffSpots, relegationSpots, promotionTargetTier, relegationTargetTier, seasonFormat) VALUES (1, 2, '2nd Division', 10, 18, 4, 4, 4, 1, 3, 'double_round_robin')")
+                db.execSQL("INSERT INTO league_divisions (federationId, tier, name, clubsCount, regularRounds, promotionSpots, titlePlayoffSpots, relegationSpots, promotionTargetTier, relegationTargetTier, seasonFormat) VALUES (1, 3, '3rd Division', 10, 18, 4, 4, 4, 2, 4, 'double_round_robin')")
+                db.execSQL("INSERT INTO league_divisions (federationId, tier, name, clubsCount, regularRounds, promotionSpots, titlePlayoffSpots, relegationSpots, promotionTargetTier, relegationTargetTier, seasonFormat) VALUES (1, 4, '4th Division', 10, 18, 4, 4, 4, 3, 5, 'double_round_robin')")
+                db.execSQL("INSERT INTO league_divisions (federationId, tier, name, clubsCount, regularRounds, promotionSpots, titlePlayoffSpots, relegationSpots, promotionTargetTier, relegationTargetTier, seasonFormat) VALUES (1, 5, '5th Division', 10, 18, 4, 4, 4, 4, 6, 'double_round_robin')")
+                db.execSQL("INSERT INTO league_divisions (federationId, tier, name, clubsCount, regularRounds, promotionSpots, titlePlayoffSpots, relegationSpots, promotionTargetTier, relegationTargetTier, seasonFormat) VALUES (1, 6, '6th Division', 10, 18, 4, 4, 0, 5, NULL, 'double_round_robin')")
+            }
+        }
+
         @Volatile private var INSTANCE: WinnerDatabase? = null
         fun getInstance(context: Context): WinnerDatabase =
             INSTANCE ?: synchronized(this) {
