@@ -9,7 +9,7 @@ class FootballRepository(private val database: WinnerDatabase) {
 
     suspend fun registerTransfer(playerId: Long, fromTeamId: Long?, toTeamId: Long, type: String, date: Long, notes: String = "", feeEur: Long = 0) =
         database.withTransaction {
-            require(fromTeamId == null || fromTeamId != toTeamId) { "O jogador já pertence ao clube de destino." }
+            if (fromTeamId == toTeamId) return@withTransaction
             require(database.playerDao().observeAll().first().any { it.id == playerId }) { "Jogador não encontrado." }
             if (fromTeamId != null) database.registrationDao().closeCurrentRegistration(playerId, date)
             database.transferDao().insert(PlayerTransfer(playerId = playerId, fromTeamId = fromTeamId, toTeamId = toTeamId, transferType = type, transferDate = date, notes = notes, feeEur = feeEur))
