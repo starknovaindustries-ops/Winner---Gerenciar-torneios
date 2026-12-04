@@ -1,50 +1,69 @@
-# Arquitetura inicial
+# Arquitetura do WINNER
 
-## Plataforma
-Aplicativo Android nativo.
+## Plataforma e stack
 
-## Stack proposta
-- Kotlin: linguagem principal.
-- Jetpack Compose: interface declarativa.
-- Material 3: componentes e tema.
-- Room: banco de dados local.
-- ViewModel e StateFlow: estado da interface.
+- Android nativo.
+- Kotlin como linguagem principal.
+- Jetpack Compose para interface declarativa.
+- Material 3 para componentes e tema.
+- Room sobre SQLite para persistência relacional local.
+- Kotlin Serialization para JSON.
+- ViewModel e StateFlow para estado da interface.
 
-A stack é uma proposta inicial e poderá ser revista antes da implementação.
+## Estratégia de armazenamento
+
+### Room / SQLite — banco principal
+
+Usar para entidades relacionadas e consultadas em conjunto: organizações, competições, equipes, jogadores, temporadas, inscrições, partidas, fases e estádios.
+
+### JSON — intercâmbio e configurações
+
+Usar JSON para importar/exportar competições e backups portáveis, além de armazenar opções flexíveis/versionadas quando não fizer sentido criar colunas para cada preferência. Dados centrais e relacionais não devem ficar apenas em arquivos JSON.
+
+## Módulos funcionais
+
+- Organizations: confederações e federações.
+- Competitions: ligas, copas, temporadas e fases.
+- Teams: clubes e seleções.
+- Players: jogadores e vínculos com elencos.
+- Rules: pontuação, desempates, formatos e regulamentos.
+- Calendar: datas, horários, rodadas e remarcações.
+- Matches: confrontos, escalações e resultados.
+- Standings: classificação calculada a partir dos resultados.
 
 ## Organização sugerida do código
 
 ```
-app/src/main/java/
-└── com/starknova/winner/
-    ├── data/
-    │   ├── local/
-    │   ├── dao/
-    │   └── repository/
-    ├── domain/
-    │   ├── model/
-    │   └── usecase/
-    ├── feature/
-    │   ├── home/
-    │   ├── teams/
-    │   ├── tournaments/
-    │   ├── matches/
-    │   └── standings/
-    ├── navigation/
-    └── ui/theme/
+app/src/main/java/com/starknova/winner/
+├── data/
+│   ├── local/       # Room database, entities e migrations
+│   ├── dao/
+│   ├── repository/
+│   └── serialization/
+├── domain/
+│   ├── model/
+│   ├── rules/
+│   └── usecase/
+├── feature/
+│   ├── home/
+│   ├── organizations/
+│   ├── competitions/
+│   ├── teams/
+│   ├── players/
+│   ├── rules/
+│   ├── calendar/
+│   ├── matches/
+│   └── standings/
+├── navigation/
+└── ui/theme/
 ```
 
-## Domínios principais
-- Equipe: clube ou seleção participante.
-- Torneio: competição e suas configurações.
-- Inscrição: vínculo entre equipe e torneio.
-- Partida: confronto, data, placar e status.
-- Grupo: conjunto de equipes em uma fase de grupos.
-- Classificação: posição calculada a partir dos resultados.
-- Fase: etapa do torneio, como grupos ou mata-mata.
+## Princípios
 
-## Regras importantes
-- O modo manual permite ao organizador editar partidas e resultados.
-- O modo automático gera confrontos e atualiza classificações com base nas regras do torneio.
-- Cálculos de pontos, saldo de gols e desempates devem ficar na camada de domínio, não na interface.
-- Persistência local deve permitir uso sem conexão com a internet.
+- Priorizar funcionamento offline.
+- Separar regras de negócio da interface.
+- O modo manual permite edição explícita pelo organizador.
+- O modo automático gera confrontos, agenda e classificação respeitando o regulamento.
+- Alterações de calendário devem detectar conflitos de horário e equipe.
+- Resultados e classificações devem ser consistentes e testáveis.
+- Mudanças no esquema Room devem ter migrations; não apagar dados do usuário durante atualizações.
