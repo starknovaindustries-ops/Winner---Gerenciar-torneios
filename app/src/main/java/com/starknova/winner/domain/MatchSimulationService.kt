@@ -38,15 +38,17 @@ object MatchSimulationService {
         val snapshot = matches // flow is collected once below via first()
         val all = snapshot.first()
         val calendar = Calendar.getInstance()
-        all.filter { it.kickoff == null }.forEach { match ->
-            calendar.timeInMillis = startDateMillis
-            calendar.add(Calendar.DAY_OF_YEAR, (match.round - 1) * daysBetweenRounds)
-            // Spread fixtures from the same round across Saturday/Sunday-style slots.
-            calendar.set(Calendar.HOUR_OF_DAY, if (match.id % 2L == 0L) 16 else 18)
+        all.filter { it.kickoff == null }.groupBy { it.round }.forEach { (round, roundMatches) ->
+            roundMatches.forEachIndexed { index, match ->
+                calendar.timeInMillis = startDateMillis
+                calendar.add(Calendar.DAY_OF_YEAR, (round - 1) * daysBetweenRounds + (index % 3))
+                // Assign two kickoff slots while distributing games across the round window.
+                calendar.set(Calendar.HOUR_OF_DAY, if (index % 2 == 0) 16 else 18)
             calendar.set(Calendar.MINUTE, 0)
             calendar.set(Calendar.SECOND, 0)
             calendar.set(Calendar.MILLISECOND, 0)
-            database.matchDao().setKickoff(match.id, calendar.timeInMillis)
+                database.matchDao().setKickoff(match.id, calendar.timeInMillis)
+            }
         }
         return all.count { it.kickoff == null }
     }
