@@ -9,9 +9,7 @@ object LeagueCompetitionService {
         return database.withTransaction {
             val season = database.seasonDao().getById(seasonId) ?: error("Temporada não encontrada.")
             val divisionId = season.divisionId ?: error("Esta temporada não está vinculada a uma divisão.")
-            val division = database.leagueDivisionDao().getForFederation(
-                database.federationDao().observeAll().first().firstOrNull()?.id ?: error("Federação não encontrada.")
-            ).firstOrNull { it.id == divisionId } ?: error("Divisão não encontrada.")
+            val division = database.leagueDivisionDao().getById(divisionId) ?: error("Divisão não encontrada.")
             val teamIds = database.competitionEntryDao().getForSeason(seasonId).map { it.teamId }.distinct()
             require(teamIds.size == division.clubsCount) {
                 "A divisão exige exatamente ${division.clubsCount} clubes; esta temporada tem ${teamIds.size}."
@@ -31,10 +29,7 @@ object LeagueCompetitionService {
         return database.withTransaction {
             val season = database.seasonDao().getById(seasonId) ?: error("Temporada não encontrada.")
             val divisionId = season.divisionId ?: error("Temporada sem divisão vinculada.")
-            val federation = database.federationDao().observeAll().first().firstOrNull { f ->
-                database.leagueDivisionDao().getForFederation(f.id).any { it.id == divisionId }
-            } ?: error("Federação da divisão não encontrada.")
-            val division = database.leagueDivisionDao().getForFederation(federation.id).first { it.id == divisionId }
+            val division = database.leagueDivisionDao().getById(divisionId) ?: error("Divisão não encontrada.")
             val regular = database.matchDao().regularForSeason(seasonId)
             require(regular.isNotEmpty() && regular.all { it.status == "FINALIZADA" }) {
                 "Finalize todas as partidas das 18 rodadas antes dos playoffs."
