@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.starknova.winner.data.*
 import com.starknova.winner.domain.StandingsCalculator
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 
 private val sections = listOf("Equipes", "Jogadores", "Transferências", "Competições", "Temporadas", "Partidas", "Tabela")
 
