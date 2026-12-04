@@ -35,7 +35,16 @@ Entidade comum para clubes e seleções, diferenciada por um tipo. Deve conter n
 Cadastro do atleta, com nome esportivo e dados cadastrais necessários.
 
 ### TeamPlayer
-Vínculo do jogador com o clube ou seleção, com datas de validade e informações de elenco. O histórico de vínculos deve ser preservado.
+Vínculo entre jogador e equipe, com datas de início e fim, número da camisa, situação no elenco e função/posição quando aplicável. Um jogador pode ter vários vínculos ao longo da carreira, e o histórico nunca deve ser sobrescrito ou apagado quando ocorrer uma transferência.
+
+O modelo deve permitir:
+- Passagens por vários clubes em sequência.
+- Transferências definitivas e empréstimos, com clube de origem e destino.
+- Retorno ao clube de origem após o fim de um empréstimo.
+- Vínculos simultâneos com um clube e uma seleção, sem confundir convocação com transferência.
+- Histórico de vínculos encerrados e vínculo atual.
+
+Quando necessário, uma entidade **PlayerTransfer** poderá registrar a movimentação em si, incluindo jogador, equipe de origem, equipe de destino, tipo (definitiva ou empréstimo), datas e status. O vínculo TeamPlayer representa a inscrição/permanência do atleta em cada equipe; PlayerTransfer registra a operação de transferência.
 
 ## Regulamento
 
