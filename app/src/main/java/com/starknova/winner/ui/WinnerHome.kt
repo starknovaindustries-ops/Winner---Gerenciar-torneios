@@ -72,6 +72,7 @@ fun WinnerHome(database: WinnerDatabase) {
                     onBack = { openedCompetition = null }
                 )
                 else -> HomeContent(
+                    database = database,
                     selectedTab = mainTab,
                     competitions = competitions,
                     teams = teams,
@@ -104,6 +105,7 @@ fun WinnerHome(database: WinnerDatabase) {
 
 @Composable
 private fun HomeContent(
+    database: WinnerDatabase,
     selectedTab: Int,
     competitions: List<Competition>,
     teams: List<Team>,
