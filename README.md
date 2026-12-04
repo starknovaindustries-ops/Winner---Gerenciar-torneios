@@ -81,3 +81,21 @@ Pacote: `com.starknova.winner`
 Versão inicial: `0.1.0`
 
 > Esta é uma primeira base funcional do aplicativo. A compilação ainda precisa ser validada no Android Studio/CI antes de considerar a versão executável confirmada.
+
+
+## Implementação funcional em andamento
+
+A base Android já inclui telas e persistência local para:
+- Cadastro e listagem de clubes e seleções.
+- Cadastro de jogadores.
+- Registro de transferências definitivas e empréstimos, mantendo os vínculos históricos.
+- Cadastro de competições do tipo liga ou copa.
+- Criação de temporadas e inscrição de equipes.
+- Criação manual de partidas por rodada e lançamento de placares.
+- Cálculo automático da classificação por pontos, saldo de gols e gols marcados, respeitando a pontuação configurada na competição.
+
+### Banco de dados
+O Room foi atualizado para a versão 2, com migration da estrutura inicial para as novas tabelas. A migration preserva a tabela de equipes já existente.
+
+### Validação
+Foi adicionado um workflow do GitHub Actions para executar `gradle :app:assembleDebug` em pushes e pull requests. O resultado da compilação deverá ser conferido na aba **Actions** do GitHub; até a conclusão desse workflow, a compilação não deve ser considerada validada.
