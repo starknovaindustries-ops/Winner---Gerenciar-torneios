@@ -22,10 +22,10 @@ data class PlayerTransfer(@PrimaryKey(autoGenerate = true) val id: Long = 0, val
 data class Competition(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val format: String = "LIGA", val pointsWin: Int = 3, val pointsDraw: Int = 1, val pointsLoss: Int = 0, val federationId: Long? = null, val logoUri: String? = null)
 
 @Entity(tableName = "seasons")
-data class Season(@PrimaryKey(autoGenerate = true) val id: Long = 0, val competitionId: Long, val name: String, val startDate: Long? = null, val endDate: Long? = null, val status: String = "PLANEJADA")
+data class Season(@PrimaryKey(autoGenerate = true) val id: Long = 0, val competitionId: Long, val name: String, val startDate: Long? = null, val endDate: Long? = null, val status: String = "PLANEJADA", val divisionId: Long? = null)
 
 @Entity(tableName = "competition_entries")
 data class CompetitionEntry(@PrimaryKey(autoGenerate = true) val id: Long = 0, val seasonId: Long, val teamId: Long)
 
 @Entity(tableName = "matches")
-data class Match(@PrimaryKey(autoGenerate = true) val id: Long = 0, val seasonId: Long, val homeTeamId: Long, val awayTeamId: Long, val kickoff: Long? = null, val round: Int = 1, val status: String = "AGENDADA", val homeScore: Int? = null, val awayScore: Int? = null)
+data class Match(@PrimaryKey(autoGenerate = true) val id: Long = 0, val seasonId: Long, val homeTeamId: Long, val awayTeamId: Long, val kickoff: Long? = null, val round: Int = 1, val status: String = "AGENDADA", val homeScore: Int? = null, val awayScore: Int? = null, val stage: String = "REGULAR")
