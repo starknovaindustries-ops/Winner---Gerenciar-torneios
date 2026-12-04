@@ -249,7 +249,7 @@ private fun SeasonsPanel(database: WinnerDatabase) {
                 name = ""
             }
         }, enabled = competitionId != null && divisionId != null && name.isNotBlank()) { Text("Criar temporada da divisão") }
-        HorizontalHorizontalDivider()
+        HorizontalDivider()
         Text("Temporadas cadastradas")
         seasons.forEach { season ->
             val divisionName = divisions.firstOrNull { it.id == season.divisionId }?.name ?: "Sem divisão"
