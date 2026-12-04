@@ -54,6 +54,39 @@ fun FootballManagement(database: WinnerDatabase) {
 }
 
 @Composable
+private fun FederationsPanel(database: WinnerDatabase) {
+    val federations by database.federationDao().observeAll().collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+    var name by remember { mutableStateOf("") }
+    var country by remember { mutableStateOf("") }
+    var logoUri by remember { mutableStateOf("") }
+    var selectedId by remember { mutableStateOf<Long?>(null) }
+    val divisions by if (selectedId == null) remember { mutableStateOf(emptyList<LeagueDivision>()) } else database.leagueDivisionDao().observeForFederation(selectedId!!).collectAsState(initial = emptyList())
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Federações e ligas", style = MaterialTheme.typography.titleLarge)
+        Text("A Federação Padrão do Jogo já vem cadastrada com seis divisões.")
+        OutlinedTextField(name, { name = it }, label = { Text("Nome da federação") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(country, { country = it }, label = { Text("País") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(logoUri, { logoUri = it }, label = { Text("URL/URI do logo") }, modifier = Modifier.fillMaxWidth())
+        Button(onClick = { if (name.isNotBlank()) scope.launch { database.federationDao().insert(Federation(name = name.trim(), country = country.trim(), logoUri = logoUri.trim().ifBlank { null })); name = ""; country = ""; logoUri = "" } }, enabled = name.isNotBlank()) { Text("Criar federação") }
+        federations.forEach { federation ->
+            Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(12.dp)) {
+                Text(federation.name, style = MaterialTheme.typography.titleMedium)
+                Text(if (federation.isDefault) "Padrão do jogo" else federation.country)
+                Button(onClick = { selectedId = federation.id }) { Text(if (selectedId == federation.id) "Selecionada" else "Ver ligas") }
+            } }
+        }
+        divisions.forEach { division ->
+            Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(10.dp)) {
+                Text("${division.tier}ª • ${division.name}", style = MaterialTheme.typography.titleMedium)
+                Text("${division.clubsCount} clubes • ${division.regularRounds} rodadas • ${division.titlePlayoffSpots} vagas nos playoffs")
+                Text("Acesso: ${division.promotionSpots} • Rebaixamento: ${division.relegationSpots}")
+            } }
+        }
+    }
+}
+
+@Composable
 private fun TeamsPanel(database: WinnerDatabase) {
     val teams by database.teamDao().observeTeams().collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
