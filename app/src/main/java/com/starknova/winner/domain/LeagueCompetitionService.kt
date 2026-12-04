@@ -31,8 +31,9 @@ object LeagueCompetitionService {
             val divisionId = season.divisionId ?: error("Temporada sem divisão vinculada.")
             val division = database.leagueDivisionDao().getById(divisionId) ?: error("Divisão não encontrada.")
             val regular = database.matchDao().regularForSeason(seasonId)
-            require(regular.isNotEmpty() && regular.all { it.status == "FINALIZADA" }) {
-                "Finalize todas as partidas das 18 rodadas antes dos playoffs."
+            val expectedRegularMatches = division.clubsCount * (division.clubsCount - 1)
+            require(regular.size == expectedRegularMatches && regular.all { it.status == "FINALIZADA" }) {
+                "Finalize todas as ${division.regularRounds} rodadas (${expectedRegularMatches} partidas) antes dos playoffs."
             }
             require(database.matchDao().getByStage(seasonId, SEMIFINAL).isEmpty()) { "As semifinais já foram geradas." }
             require(division.titlePlayoffSpots == 4) { "O formato atual exige quatro classificados para os playoffs." }
@@ -57,11 +58,8 @@ object LeagueCompetitionService {
             require(semis.size == 2 && semis.all { it.status == "FINALIZADA" && it.homeScore != null && it.awayScore != null }) {
                 "Registre os resultados das duas semifinais primeiro."
             }
-            require(semis.none { it.homeScore == it.awayScore }) {
-                "Uma semifinal terminou empatada. Defina um vencedor nos critérios de desempate antes da final."
-            }
             require(database.matchDao().getByStage(seasonId, FINAL).isEmpty()) { "A final já foi gerada." }
-            fun winner(match: Match): Long = if (match.homeScore!! > match.awayScore!!) match.homeTeamId else match.awayTeamId
+            fun winner(match: Match): Long = if (match.homeScore!! >= match.awayScore!!) match.homeTeamId else match.awayTeamId
             val finalMatch = Match(
                 seasonId = seasonId,
                 homeTeamId = winner(semis[0]),
