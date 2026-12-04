@@ -4,38 +4,41 @@ Aplicativo Android para criação, organização e acompanhamento de competiçõ
 
 ## Visão do produto
 
-O WINNER permitirá administrar torneios de futebol com dois modos de operação:
+O WINNER administra o ecossistema de competições de futebol, desde organizações esportivas até clubes, seleções, jogadores, ligas, copas, partidas e temporadas.
 
-- **Manual:** o organizador controla participantes, partidas, resultados e ajustes.
-- **Automático:** o aplicativo gera confrontos, calendários, classificações e fases eliminatórias conforme as regras configuradas.
+O aplicativo terá dois modos de gerenciamento:
 
-## Escopo inicial
+- **Manual:** o organizador controla participantes, partidas, resultados, datas, horários e ajustes.
+- **Automático:** o aplicativo gera confrontos, calendário e classificações de acordo com as regras configuradas.
 
-- Cadastro de clubes e seleções.
-- Criação e configuração de torneios.
-- Formatos de competição: pontos corridos, grupos e mata-mata.
-- Geração de rodadas e confrontos.
-- Registro manual de placares.
-- Classificação e critérios de desempate.
-- Chaves eliminatórias e histórico de campeões.
-- Persistência local dos dados.
+## Módulos principais
 
-## Plataforma e tecnologias propostas
+- Confederações e federações.
+- Ligas e copas.
+- Clubes e seleções.
+- Jogadores e elencos.
+- Configurações e regulamentos.
+- Calendário: datas, horários, rodadas e remarcações.
+- Partidas, resultados e classificações.
+- Temporadas e histórico de campeões.
 
-- Android
-- Kotlin
-- Jetpack Compose para interface
-- Room para persistência local
-- Material 3 para componentes visuais
+## Plataforma e tecnologias
 
-As tecnologias poderão ser ajustadas durante a implementação, conforme os testes no ambiente Android disponível.
+- Android nativo.
+- Kotlin.
+- Jetpack Compose e Material 3.
+- Room Database sobre SQLite como banco principal.
+- Kotlin Serialization/JSON para importação, exportação e configurações flexíveis.
+- ViewModel e StateFlow para estado da interface.
+
+**Decisão de persistência:** os dados relacionais ficam no Room/SQLite. JSON não será o banco principal; será usado para intercâmbio de dados e configurações que precisem de estrutura flexível.
 
 ## Organização do repositório
 
 ```
 .
 ├── app/                 # Aplicativo Android
-├── docs/                # Documentação do projeto
+├── docs/                # Documentação e arquitetura
 ├── .github/             # Templates e automações do GitHub
 ├── README.md
 ├── CONTRIBUTING.md
@@ -44,9 +47,12 @@ As tecnologias poderão ser ajustadas durante a implementação, conforme os tes
 
 ## Estado atual
 
-Projeto em fase de estruturação. A primeira entrega será a base do aplicativo e o fluxo de criação de torneios.
+Projeto em fase de fundação e definição do modelo de dados. A primeira entrega será a estrutura Android, o banco local e os cadastros fundamentais.
 
-Consulte [ROADMAP.md](docs/ROADMAP.md) e [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Consulte:
+- [Roadmap](docs/ROADMAP.md)
+- [Arquitetura](docs/ARCHITECTURE.md)
+- [Modelo de dados](docs/DATA_MODEL.md)
 
 ## Idioma
 
