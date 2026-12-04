@@ -17,7 +17,7 @@ data class Player(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: S
 data class PlayerRegistration(@PrimaryKey(autoGenerate = true) val id: Long = 0, val playerId: Long, val teamId: Long, val startDate: Long, val endDate: Long? = null, val registrationType: String = "CONTRATO")
 
 @Entity(tableName = "player_transfers")
-data class PlayerTransfer(@PrimaryKey(autoGenerate = true) val id: Long = 0, val playerId: Long, val fromTeamId: Long?, val toTeamId: Long, val transferType: String, val transferDate: Long, val notes: String = "")
+data class PlayerTransfer(@PrimaryKey(autoGenerate = true) val id: Long = 0, val playerId: Long, val fromTeamId: Long?, val toTeamId: Long, val transferType: String, val transferDate: Long, val notes: String = "", val feeEur: Long = 0)
 
 @Entity(tableName = "competitions")
 data class Competition(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val format: String = "LIGA", val pointsWin: Int = 3, val pointsDraw: Int = 1, val pointsLoss: Int = 0, val federationId: Long? = null, val logoUri: String? = null)
