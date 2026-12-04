@@ -211,6 +211,12 @@ private fun HomeContent(
                         Text("Jogadores", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                         OutlinedButton(onClick = { showTransferMarket = true }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.SwapHoriz, null); Spacer(Modifier.width(8.dp)); Text("MERCADO DE TRANSFERÊNCIAS") }
                         Text("${transfers.size} movimentações registradas no histórico", color = WinnerMuted, fontSize = 12.sp)
+                        transfers.take(3).forEach { transfer ->
+                            val movedPlayer = players.firstOrNull { it.id == transfer.playerId }
+                            val origin = teams.firstOrNull { it.id == transfer.fromTeamId }?.name ?: "Sem clube anterior"
+                            val destination = teams.firstOrNull { it.id == transfer.toTeamId }?.name ?: "Destino"
+                            Text("${movedPlayer?.name ?: "Jogador"}: ${origin} → ${destination} • €${transfer.feeEur}", color = WinnerMuted, fontSize = 12.sp)
+                        }
                         if (showPlayerForm) {
                             OutlinedTextField(playerName, { playerName = it }, label = { Text("Nome do jogador") }, modifier = Modifier.fillMaxWidth())
                             OutlinedTextField(playerPosition, { playerPosition = it }, label = { Text("Posição") }, modifier = Modifier.fillMaxWidth())
