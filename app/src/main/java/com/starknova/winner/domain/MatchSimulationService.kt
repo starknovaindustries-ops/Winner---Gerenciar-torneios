@@ -4,8 +4,8 @@ import com.starknova.winner.data.Match
 import com.starknova.winner.data.WinnerDatabase
 import java.util.Calendar
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.random.Random
+import kotlinx.coroutines.flow.first
 
 /**
  * Offline match engine: active squad average OVR drives team strength.
