@@ -9,8 +9,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Team::class, Player::class, PlayerRegistration::class, PlayerTransfer::class,
-        Competition::class, Season::class, CompetitionEntry::class, Match::class],
-    version = 2,
+        Competition::class, Season::class, CompetitionEntry::class, Match::class, Federation::class, LeagueDivision::class],
+    version = 3,
     exportSchema = false
 )
 abstract class WinnerDatabase : RoomDatabase() {
@@ -22,6 +22,8 @@ abstract class WinnerDatabase : RoomDatabase() {
     abstract fun seasonDao(): SeasonDao
     abstract fun competitionEntryDao(): CompetitionEntryDao
     abstract fun matchDao(): MatchDao
+    abstract fun federationDao(): FederationDao
+    abstract fun leagueDivisionDao(): LeagueDivisionDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -35,13 +37,30 @@ abstract class WinnerDatabase : RoomDatabase() {
                 db.execSQL("CREATE TABLE IF NOT EXISTS matches (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, seasonId INTEGER NOT NULL, homeTeamId INTEGER NOT NULL, awayTeamId INTEGER NOT NULL, kickoff INTEGER, round INTEGER NOT NULL, status TEXT NOT NULL, homeScore INTEGER, awayScore INTEGER)")
             }
         }
-
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE teams ADD COLUMN logoUri TEXT")
+                db.execSQL("ALTER TABLE competitions ADD COLUMN federationId INTEGER")
+                db.execSQL("ALTER TABLE competitions ADD COLUMN logoUri TEXT")
+                db.execSQL("CREATE TABLE IF NOT EXISTS federations (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, country TEXT NOT NULL, logoUri TEXT, isDefault INTEGER NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS league_divisions (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, federationId INTEGER NOT NULL, tier INTEGER NOT NULL, name TEXT NOT NULL, clubsCount INTEGER NOT NULL, regularRounds INTEGER NOT NULL, promotionSpots INTEGER NOT NULL, titlePlayoffSpots INTEGER NOT NULL, relegationSpots INTEGER NOT NULL, promotionTargetTier INTEGER, relegationTargetTier INTEGER, seasonFormat TEXT NOT NULL)")
+                db.execSQL("INSERT INTO federations (id, name, country, logoUri, isDefault) VALUES (1, 'Federação Padrão do Jogo', '', NULL, 1)")
+                val divisions = listOf("1st Division", "2nd Division", "3rd Division", "4th Division", "5th Division", "6th Division")
+                divisions.forEachIndexed { index, divisionName ->
+                    val tier = index + 1
+                    val promotions = if (tier == 1) 0 else 4
+                    val relegations = if (tier == 6) 0 else 4
+                    val promotionTarget = if (tier > 1) (tier - 1).toString() else "NULL"
+                    val relegationTarget = if (tier < 6) (tier + 1).toString() else "NULL"
+                    db.execSQL("INSERT INTO league_divisions (federationId, tier, name, clubsCount, regularRounds, promotionSpots, titlePlayoffSpots, relegationSpots, promotionTargetTier, relegationTargetTier, seasonFormat) VALUES (1, $tier, '$divisionName', 10, 18, $promotions, 4, $relegations, $promotionTarget, $relegationTarget, 'double_round_robin')")
+                }
+            }
+        }
         @Volatile private var INSTANCE: WinnerDatabase? = null
         fun getInstance(context: Context): WinnerDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(context.applicationContext, WinnerDatabase::class.java, "winner_database")
-                    .addMigrations(MIGRATION_1_2)
-                    .build().also { INSTANCE = it }
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { INSTANCE = it }
             }
     }
 }
