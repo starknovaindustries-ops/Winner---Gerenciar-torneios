@@ -57,3 +57,27 @@ Consulte:
 ## Idioma
 
 Documentação inicial em português (Brasil).
+
+
+## Aplicativo Android — primeira implementação
+
+O repositório agora contém o início do aplicativo Android em Kotlin + Jetpack Compose.
+
+### Funcionalidades implementadas
+- Aplicativo Android com tema escuro WINNER.
+- Banco local Room/SQLite.
+- Cadastro de clubes e seleções.
+- Listagem de equipes cadastradas.
+- Exclusão de equipes.
+- Dados persistidos localmente no dispositivo.
+
+### Abrir e executar
+1. Abra o repositório no Android Studio.
+2. Aguarde a sincronização do Gradle.
+3. Selecione o módulo `app`.
+4. Execute em um emulador ou dispositivo Android.
+
+Pacote: `com.starknova.winner`  
+Versão inicial: `0.1.0`
+
+> Esta é uma primeira base funcional do aplicativo. A compilação ainda precisa ser validada no Android Studio/CI antes de considerar a versão executável confirmada.
