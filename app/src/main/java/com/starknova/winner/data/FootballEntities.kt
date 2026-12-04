@@ -1,5 +1,6 @@
 package com.starknova.winner.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -28,4 +29,4 @@ data class Season(@PrimaryKey(autoGenerate = true) val id: Long = 0, val competi
 data class CompetitionEntry(@PrimaryKey(autoGenerate = true) val id: Long = 0, val seasonId: Long, val teamId: Long)
 
 @Entity(tableName = "matches")
-data class Match(@PrimaryKey(autoGenerate = true) val id: Long = 0, val seasonId: Long, val homeTeamId: Long, val awayTeamId: Long, val kickoff: Long? = null, val round: Int = 1, val status: String = "AGENDADA", val homeScore: Int? = null, val awayScore: Int? = null, val stage: String = "REGULAR")
+data class Match(@PrimaryKey(autoGenerate = true) val id: Long = 0, val seasonId: Long, val homeTeamId: Long, val awayTeamId: Long, val kickoff: Long? = null, val round: Int = 1, val status: String = "AGENDADA", val homeScore: Int? = null, val awayScore: Int? = null, @ColumnInfo(defaultValue = "'REGULAR'") val stage: String = "REGULAR")
