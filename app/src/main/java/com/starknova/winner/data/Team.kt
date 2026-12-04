@@ -8,5 +8,6 @@ data class Team(
     val name: String,
     val type: String,
     val country: String = "",
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val logoUri: String? = null
 )
