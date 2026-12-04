@@ -10,7 +10,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [Team::class, Player::class, PlayerRegistration::class, PlayerTransfer::class,
         Competition::class, Season::class, CompetitionEntry::class, Match::class, Federation::class, LeagueDivision::class],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class WinnerDatabase : RoomDatabase() {
@@ -63,6 +63,13 @@ abstract class WinnerDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE players ADD COLUMN overall INTEGER NOT NULL DEFAULT 60")
+                db.execSQL("ALTER TABLE players ADD COLUMN marketValueEur INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         private val DEFAULT_DATA_CALLBACK = object : RoomDatabase.Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
@@ -80,7 +87,7 @@ abstract class WinnerDatabase : RoomDatabase() {
         fun getInstance(context: Context): WinnerDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(context.applicationContext, WinnerDatabase::class.java, "winner_database")
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
             }
     }
 }
