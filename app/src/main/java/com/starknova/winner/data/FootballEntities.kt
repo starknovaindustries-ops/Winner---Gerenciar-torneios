@@ -1,0 +1,25 @@
+package com.starknova.winner.data
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "players")
+data class Player(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val position: String = "", val nationality: String = "")
+
+@Entity(tableName = "player_registrations")
+data class PlayerRegistration(@PrimaryKey(autoGenerate = true) val id: Long = 0, val playerId: Long, val teamId: Long, val startDate: Long, val endDate: Long? = null, val registrationType: String = "CONTRATO")
+
+@Entity(tableName = "player_transfers")
+data class PlayerTransfer(@PrimaryKey(autoGenerate = true) val id: Long = 0, val playerId: Long, val fromTeamId: Long?, val toTeamId: Long, val transferType: String, val transferDate: Long, val notes: String = "")
+
+@Entity(tableName = "competitions")
+data class Competition(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val format: String = "LIGA", val pointsWin: Int = 3, val pointsDraw: Int = 1, val pointsLoss: Int = 0)
+
+@Entity(tableName = "seasons")
+data class Season(@PrimaryKey(autoGenerate = true) val id: Long = 0, val competitionId: Long, val name: String, val startDate: Long? = null, val endDate: Long? = null, val status: String = "PLANEJADA")
+
+@Entity(tableName = "competition_entries")
+data class CompetitionEntry(@PrimaryKey(autoGenerate = true) val id: Long = 0, val seasonId: Long, val teamId: Long)
+
+@Entity(tableName = "matches")
+data class Match(@PrimaryKey(autoGenerate = true) val id: Long = 0, val seasonId: Long, val homeTeamId: Long, val awayTeamId: Long, val kickoff: Long? = null, val round: Int = 1, val status: String = "AGENDADA", val homeScore: Int? = null, val awayScore: Int? = null)
