@@ -99,3 +99,14 @@ O Room foi atualizado para a versão 2, com migration da estrutura inicial para 
 
 ### Validação
 Foi adicionado um workflow do GitHub Actions para executar `gradle :app:assembleDebug` em pushes e pull requests. O resultado da compilação deverá ser conferido na aba **Actions** do GitHub; até a conclusão desse workflow, a compilação não deve ser considerada validada.
+
+
+## Liga nacional padrão — calendário e temporadas
+
+- Cada temporada de liga pode ser vinculada a uma divisão da federação.
+- Para o formato padrão de 10 clubes, o gerador cria 18 rodadas em turno e returno, com 5 partidas por rodada (90 partidas).
+- Ao finalizar as partidas da fase regular, o sistema classifica os quatro primeiros para as semifinais: 1º x 4º e 2º x 3º. Os vencedores disputam a final.
+- Se uma semifinal terminar empatada, a equipe melhor classificada na fase regular avança como critério de desempate inicial.
+- Ao encerrar uma temporada, o sistema cria as seis temporadas seguintes e aplica quatro acessos e quatro rebaixamentos entre divisões adjacentes, mantendo dez clubes em cada divisão.
+- A movimentação só é aplicada quando as seis divisões têm temporada correspondente, dez participantes e todas as 90 partidas regulares finalizadas.
+- O APK de depuração é publicado como artefato do GitHub Actions com o nome `winner-debug-apk`.
