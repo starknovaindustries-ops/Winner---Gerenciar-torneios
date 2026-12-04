@@ -15,6 +15,7 @@ interface FederationDao {
 interface LeagueDivisionDao {
     @Query("SELECT * FROM league_divisions WHERE federationId = :federationId ORDER BY tier") fun observeForFederation(federationId: Long): Flow<List<LeagueDivision>>
     @Query("SELECT * FROM league_divisions WHERE federationId = :federationId ORDER BY tier") suspend fun getForFederation(federationId: Long): List<LeagueDivision>
+    @Query("SELECT * FROM league_divisions WHERE id = :id LIMIT 1") suspend fun getById(id: Long): LeagueDivision?
 }
 @Dao
 interface PlayerDao {
