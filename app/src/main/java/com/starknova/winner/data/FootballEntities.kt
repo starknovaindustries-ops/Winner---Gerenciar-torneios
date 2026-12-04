@@ -3,6 +3,12 @@ package com.starknova.winner.data
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
+@Entity(tableName = "federations")
+data class Federation(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val country: String = "", val logoUri: String? = null, val isDefault: Boolean = false)
+
+@Entity(tableName = "league_divisions")
+data class LeagueDivision(@PrimaryKey(autoGenerate = true) val id: Long = 0, val federationId: Long, val tier: Int, val name: String, val clubsCount: Int = 10, val regularRounds: Int = 18, val promotionSpots: Int = 0, val titlePlayoffSpots: Int = 4, val relegationSpots: Int = 4, val promotionTargetTier: Int? = null, val relegationTargetTier: Int? = null, val seasonFormat: String = "double_round_robin")
+
 @Entity(tableName = "players")
 data class Player(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val position: String = "", val nationality: String = "")
 
@@ -13,7 +19,7 @@ data class PlayerRegistration(@PrimaryKey(autoGenerate = true) val id: Long = 0,
 data class PlayerTransfer(@PrimaryKey(autoGenerate = true) val id: Long = 0, val playerId: Long, val fromTeamId: Long?, val toTeamId: Long, val transferType: String, val transferDate: Long, val notes: String = "")
 
 @Entity(tableName = "competitions")
-data class Competition(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val format: String = "LIGA", val pointsWin: Int = 3, val pointsDraw: Int = 1, val pointsLoss: Int = 0)
+data class Competition(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val format: String = "LIGA", val pointsWin: Int = 3, val pointsDraw: Int = 1, val pointsLoss: Int = 0, val federationId: Long? = null, val logoUri: String? = null)
 
 @Entity(tableName = "seasons")
 data class Season(@PrimaryKey(autoGenerate = true) val id: Long = 0, val competitionId: Long, val name: String, val startDate: Long? = null, val endDate: Long? = null, val status: String = "PLANEJADA")
