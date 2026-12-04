@@ -37,6 +37,7 @@ fun WinnerHome(database: WinnerDatabase) {
     val competitions by database.competitionDao().observeAll().collectAsState(initial = emptyList())
     val teams by database.teamDao().observeTeams().collectAsState(initial = emptyList())
     val players by database.playerDao().observeAll().collectAsState(initial = emptyList())
+    val transfers by database.transferDao().observeAll().collectAsState(initial = emptyList())
 
     MaterialTheme(
         colorScheme = darkColorScheme(
@@ -75,6 +76,7 @@ fun WinnerHome(database: WinnerDatabase) {
                     competitions = competitions,
                     teams = teams,
                     players = players,
+                    transfers = transfers,
                     onTab = { mainTab = it },
                     onCreate = { creating = true },
                     onOpenCompetition = { openedCompetition = it },
@@ -83,9 +85,15 @@ fun WinnerHome(database: WinnerDatabase) {
                             database.teamDao().insert(Team(name = name, country = country, type = type))
                         }
                     },
-                    onAddPlayer = { name, position, nationality, overall ->
+                    onAddPlayer = { name, position, nationality, overall, value ->
                         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
-                            database.playerDao().insert(Player(name = name, position = position, nationality = nationality, overall = overall))
+                            database.playerDao().insert(Player(name = name, position = position, nationality = nationality, overall = overall, marketValueEur = value))
+                        }
+                    },
+                    onTransfer = { playerId, toTeamId, type, fee ->
+                        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+                            val current = database.registrationDao().currentForPlayer(playerId)
+                            FootballRepository(database).registerTransfer(playerId, current?.teamId, toTeamId, type, System.currentTimeMillis(), feeEur = fee)
                         }
                     }
                 )
@@ -100,11 +108,13 @@ private fun HomeContent(
     competitions: List<Competition>,
     teams: List<Team>,
     players: List<Player>,
+    transfers: List<PlayerTransfer>,
     onTab: (Int) -> Unit,
     onCreate: () -> Unit,
     onOpenCompetition: (Long) -> Unit,
     onAddTeam: (String, String, String) -> Unit,
-    onAddPlayer: (String, String, String, Int) -> Unit
+    onAddPlayer: (String, String, String, Int, Long) -> Unit,
+    onTransfer: (Long, Long, String, Long) -> Unit
 ) {
     var showTeamForm by remember { mutableStateOf(false) }
     var showPlayerForm by remember { mutableStateOf(false) }
@@ -115,6 +125,12 @@ private fun HomeContent(
     var playerPosition by remember { mutableStateOf("") }
     var playerNationality by remember { mutableStateOf("") }
     var playerOverall by remember { mutableStateOf("60") }
+    var playerMarketValue by remember { mutableStateOf("0") }
+    var showTransferMarket by remember { mutableStateOf(false) }
+    var marketPlayerId by remember { mutableStateOf<Long?>(null) }
+    var marketTeamId by remember { mutableStateOf<Long?>(null) }
+    var marketType by remember { mutableStateOf("CONTRATO") }
+    var marketFee by remember { mutableStateOf("0") }
 
     Column(Modifier.fillMaxSize().background(WinnerBackground)) {
         Row(
@@ -185,19 +201,21 @@ private fun HomeContent(
                 2 -> {
                     Column(Modifier.fillMaxSize().padding(16.dp)) {
                         Text("Jogadores", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                        OutlinedButton(onClick = { showTransferMarket = true }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.SwapHoriz, null); Spacer(Modifier.width(8.dp)); Text("MERCADO DE TRANSFERÊNCIAS") }
                         if (showPlayerForm) {
                             OutlinedTextField(playerName, { playerName = it }, label = { Text("Nome do jogador") }, modifier = Modifier.fillMaxWidth())
                             OutlinedTextField(playerPosition, { playerPosition = it }, label = { Text("Posição") }, modifier = Modifier.fillMaxWidth())
                             OutlinedTextField(playerNationality, { playerNationality = it }, label = { Text("Nacionalidade") }, modifier = Modifier.fillMaxWidth())
                             OutlinedTextField(playerOverall, { playerOverall = it.filter(Char::isDigit).take(2) }, label = { Text("Overall (1–99)") }, modifier = Modifier.fillMaxWidth())
-                            Button(onClick = { if (playerName.isNotBlank()) { onAddPlayer(playerName.trim(), playerPosition.trim(), playerNationality.trim(), (playerOverall.toIntOrNull() ?: 60).coerceIn(1, 99)); playerName = ""; playerPosition = ""; playerNationality = ""; playerOverall = "60"; showPlayerForm = false } }, enabled = playerName.isNotBlank()) { Text("Salvar jogador") }
+                            OutlinedTextField(playerMarketValue, { playerMarketValue = it.filter(Char::isDigit) }, label = { Text("Valor de mercado (€)") }, modifier = Modifier.fillMaxWidth())
+                            Button(onClick = { if (playerName.isNotBlank()) { onAddPlayer(playerName.trim(), playerPosition.trim(), playerNationality.trim(), (playerOverall.toIntOrNull() ?: 60).coerceIn(1, 99), playerMarketValue.toLongOrNull() ?: 0L); playerName = ""; playerPosition = ""; playerNationality = ""; playerOverall = "60"; playerMarketValue = "0"; showPlayerForm = false } }, enabled = playerName.isNotBlank()) { Text("Salvar jogador") }
                         }
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(players, key = { it.id }) { player ->
                                 Card(colors = CardDefaults.cardColors(containerColor = WinnerSurface), modifier = Modifier.fillMaxWidth()) {
                                     Column(Modifier.padding(14.dp)) {
                                         Text(player.name, color = Color.White, fontWeight = FontWeight.Medium)
-                                        Text("${player.position} • ${player.nationality} • OVR ${player.overall}", color = WinnerMuted, fontSize = 12.sp)
+                                        Text("${player.position} • ${player.nationality} • OVR ${player.overall} • €${player.marketValueEur}", color = WinnerMuted, fontSize = 12.sp)
                                     }
                                 }
                             }
@@ -216,6 +234,53 @@ private fun HomeContent(
                 ) { Icon(Icons.Default.Add, "Adicionar", modifier = Modifier.size(30.dp)) }
             }
         }
+    }
+    if (showTransferMarket) {
+        AlertDialog(
+            onDismissRequest = { showTransferMarket = false },
+            title = { Text("Mercado de transferências") },
+            text = {
+                Column(Modifier.heightIn(max = 440.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("1. Escolha o jogador", fontWeight = FontWeight.Bold)
+                    LazyColumn(Modifier.heightIn(max = 130.dp)) {
+                        items(players, key = { it.id }) { player ->
+                            Row(Modifier.fillMaxWidth().clickable { marketPlayerId = player.id }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = marketPlayerId == player.id, onClick = { marketPlayerId = player.id })
+                                Text("${player.name} • OVR ${player.overall} • €${player.marketValueEur}")
+                            }
+                        }
+                    }
+                    Text("2. Clube ou seleção de destino", fontWeight = FontWeight.Bold)
+                    LazyColumn(Modifier.heightIn(max = 130.dp)) {
+                        items(teams, key = { it.id }) { team ->
+                            Row(Modifier.fillMaxWidth().clickable { marketTeamId = team.id }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = marketTeamId == team.id, onClick = { marketTeamId = team.id })
+                                Text(team.name)
+                            }
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(selected = marketType == "CONTRATO", onClick = { marketType = "CONTRATO" }, label = { Text("Definitivo") })
+                        FilterChip(selected = marketType == "EMPRESTIMO", onClick = { marketType = "EMPRESTIMO" }, label = { Text("Empréstimo") })
+                    }
+                    OutlinedTextField(marketFee, { marketFee = it.filter(Char::isDigit) }, label = { Text("Taxa (€)") }, singleLine = true)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val playerId = marketPlayerId
+                    val teamId = marketTeamId
+                    if (playerId != null && teamId != null) {
+                        onTransfer(playerId, teamId, marketType, marketFee.toLongOrNull() ?: 0L)
+                        showTransferMarket = false
+                        marketPlayerId = null
+                        marketTeamId = null
+                        marketFee = "0"
+                    }
+                }, enabled = marketPlayerId != null && marketTeamId != null) { Text("CONFIRMAR TRANSFERÊNCIA") }
+            },
+            dismissButton = { TextButton(onClick = { showTransferMarket = false }) { Text("Cancelar") } }
+        )
     }
 }
 
