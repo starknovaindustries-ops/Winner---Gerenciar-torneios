@@ -1,0 +1,484 @@
+package com.starknova.winner.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.starknova.winner.data.*
+import com.starknova.winner.domain.StandingsCalculator
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+
+private val WinnerBackground = Color(0xFF202020)
+private val WinnerSurface = Color(0xFF242424)
+private val WinnerYellow = Color(0xFFFFB800)
+private val WinnerMuted = Color(0xFF777777)
+
+@Composable
+fun WinnerHome(database: WinnerDatabase) {
+    var mainTab by remember { mutableIntStateOf(0) }
+    var creating by remember { mutableStateOf(false) }
+    var openedCompetition by remember { mutableStateOf<Long?>(null) }
+    val competitions by database.competitionDao().observeAll().collectAsState(initial = emptyList())
+    val teams by database.teamDao().observeTeams().collectAsState(initial = emptyList())
+    val players by database.playerDao().observeAll().collectAsState(initial = emptyList())
+
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            background = WinnerBackground,
+            surface = WinnerSurface,
+            primary = WinnerYellow,
+            onPrimary = Color.Black,
+            secondary = WinnerYellow,
+            onBackground = Color.White,
+            onSurface = Color.White
+        )
+    ) {
+        Surface(Modifier.fillMaxSize(), color = WinnerBackground) {
+            when {
+                creating -> CompetitionWizard(
+                    onBack = { creating = false },
+                    onSave = { name, format, win, draw, loss ->
+                        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main)
+                        scope.launch {
+                            val id = database.competitionDao().insert(
+                                Competition(name = name, format = format, pointsWin = win, pointsDraw = draw, pointsLoss = loss)
+                            )
+                            database.seasonDao().insert(Season(competitionId = id, name = "Temporada 1"))
+                            openedCompetition = id
+                            creating = false
+                        }
+                    }
+                )
+                openedCompetition != null -> CompetitionDetails(
+                    database = database,
+                    competitionId = openedCompetition!!,
+                    onBack = { openedCompetition = null }
+                )
+                else -> HomeContent(
+                    selectedTab = mainTab,
+                    competitions = competitions,
+                    teams = teams,
+                    players = players,
+                    onTab = { mainTab = it },
+                    onCreate = { creating = true },
+                    onOpenCompetition = { openedCompetition = it },
+                    onAddTeam = { name, country, type ->
+                        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+                            database.teamDao().insert(Team(name = name, country = country, type = type))
+                        }
+                    },
+                    onAddPlayer = { name, position, nationality ->
+                        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+                            database.playerDao().insert(Player(name = name, position = position, nationality = nationality))
+                        }
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeContent(
+    selectedTab: Int,
+    competitions: List<Competition>,
+    teams: List<Team>,
+    players: List<Player>,
+    onTab: (Int) -> Unit,
+    onCreate: () -> Unit,
+    onOpenCompetition: (Long) -> Unit,
+    onAddTeam: (String, String, String) -> Unit,
+    onAddPlayer: (String, String, String) -> Unit
+) {
+    var showTeamForm by remember { mutableStateOf(false) }
+    var showPlayerForm by remember { mutableStateOf(false) }
+    var teamName by remember { mutableStateOf("") }
+    var teamCountry by remember { mutableStateOf("") }
+    var teamType by remember { mutableStateOf("Clube") }
+    var playerName by remember { mutableStateOf("") }
+    var playerPosition by remember { mutableStateOf("") }
+    var playerNationality by remember { mutableStateOf("") }
+
+    Column(Modifier.fillMaxSize().background(WinnerBackground)) {
+        Row(
+            Modifier.fillMaxWidth().height(76.dp).padding(horizontal = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            IconButton(onClick = { }) { Icon(Icons.Default.Settings, "Configurações", tint = Color.White, modifier = Modifier.size(30.dp)) }
+            Text(
+                when (selectedTab) { 0 -> "Torneios"; 1 -> "Clubes"; 2 -> "Jogadores"; else -> "Localização" },
+                fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Color.White
+            )
+            Row {
+                IconButton(onClick = { }) { Icon(Icons.Default.Search, "Pesquisar", tint = Color.White, modifier = Modifier.size(29.dp)) }
+                IconButton(onClick = { }) { Icon(Icons.Default.MoreVert, "Mais opções", tint = Color.White) }
+            }
+        }
+        Row(Modifier.fillMaxWidth().height(66.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            MainTab(Icons.Default.EmojiEvents, selectedTab == 0, "Torneios") { onTab(0) }
+            MainTab(Icons.Default.Groups, selectedTab == 1, "Clubes") { onTab(1) }
+            MainTab(Icons.Default.Person, selectedTab == 2, "Jogadores") { onTab(2) }
+            MainTab(Icons.Default.Place, selectedTab == 3, "Localização") { onTab(3) }
+        }
+        HorizontalDivider(color = Color(0xFF303030))
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            when (selectedTab) {
+                0 -> {
+                    if (competitions.isEmpty()) {
+                        EmptyWinnerState(Icons.Default.EmojiEvents, "Ainda não há torneios")
+                    } else {
+                        LazyColumn(
+                            Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 18.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            items(competitions, key = { it.id }) { competition ->
+                                CompetitionCard(competition) { onOpenCompetition(competition.id) }
+                            }
+                        }
+                    }
+                }
+                1 -> {
+                    Column(Modifier.fillMaxSize().padding(16.dp)) {
+                        Text("Clubes e seleções", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.height(12.dp))
+                        if (showTeamForm) {
+                            OutlinedTextField(teamName, { teamName = it }, label = { Text("Nome do clube") }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(teamCountry, { teamCountry = it }, label = { Text("País") }, modifier = Modifier.fillMaxWidth())
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(selected = teamType == "Clube", onClick = { teamType = "Clube" }, label = { Text("Clube") })
+                                FilterChip(selected = teamType == "Seleção", onClick = { teamType = "Seleção" }, label = { Text("Seleção") })
+                            }
+                            Button(onClick = { if (teamName.isNotBlank()) { onAddTeam(teamName.trim(), teamCountry.trim(), teamType); teamName = ""; teamCountry = ""; showTeamForm = false } }, enabled = teamName.isNotBlank()) { Text("Salvar clube") }
+                            TextButton(onClick = { showTeamForm = false }) { Text("Cancelar") }
+                        }
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(teams, key = { it.id }) { team ->
+                                Card(colors = CardDefaults.cardColors(containerColor = WinnerSurface), modifier = Modifier.fillMaxWidth()) {
+                                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(if (team.type == "Seleção") Icons.Default.Flag else Icons.Default.Shield, null, tint = WinnerYellow)
+                                        Spacer(Modifier.width(12.dp))
+                                        Column { Text(team.name, color = Color.White, fontWeight = FontWeight.Medium); Text("${team.type} • ${team.country}", color = WinnerMuted, fontSize = 12.sp) }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                2 -> {
+                    Column(Modifier.fillMaxSize().padding(16.dp)) {
+                        Text("Jogadores", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                        if (showPlayerForm) {
+                            OutlinedTextField(playerName, { playerName = it }, label = { Text("Nome do jogador") }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(playerPosition, { playerPosition = it }, label = { Text("Posição") }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(playerNationality, { playerNationality = it }, label = { Text("Nacionalidade") }, modifier = Modifier.fillMaxWidth())
+                            Button(onClick = { if (playerName.isNotBlank()) { onAddPlayer(playerName.trim(), playerPosition.trim(), playerNationality.trim()); playerName = ""; playerPosition = ""; playerNationality = ""; showPlayerForm = false } }, enabled = playerName.isNotBlank()) { Text("Salvar jogador") }
+                        }
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(players, key = { it.id }) { player ->
+                                Card(colors = CardDefaults.cardColors(containerColor = WinnerSurface), modifier = Modifier.fillMaxWidth()) {
+                                    Column(Modifier.padding(14.dp)) {
+                                        Text(player.name, color = Color.White, fontWeight = FontWeight.Medium)
+                                        Text("${player.position} • ${player.nationality}", color = WinnerMuted, fontSize = 12.sp)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                else -> EmptyWinnerState(Icons.Default.Place, "Localização")
+            }
+            if (selectedTab == 0 || selectedTab == 1 || selectedTab == 2) {
+                FloatingActionButton(
+                    onClick = { when (selectedTab) { 0 -> onCreate(); 1 -> showTeamForm = !showTeamForm; 2 -> showPlayerForm = !showPlayerForm } },
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(22.dp),
+                    containerColor = WinnerYellow,
+                    contentColor = Color.Black,
+                    shape = RoundedCornerShape(24.dp)
+                ) { Icon(Icons.Default.Add, "Adicionar", modifier = Modifier.size(30.dp)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MainTab(icon: androidx.compose.ui.graphics.vector.ImageVector, selected: Boolean, label: String, onClick: () -> Unit) {
+    Column(
+        Modifier.weight(1f).fillMaxHeight().clickable(onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(icon, label, tint = if (selected) WinnerYellow else Color.White, modifier = Modifier.size(29.dp))
+        Spacer(Modifier.height(7.dp))
+        Box(Modifier.fillMaxWidth().height(if (selected) 4.dp else 1.dp).background(if (selected) WinnerYellow else Color.Transparent))
+    }
+}
+
+@Composable
+private fun EmptyWinnerState(icon: androidx.compose.ui.graphics.vector.ImageVector, message: String) {
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Box(Modifier.size(210.dp).background(Color(0xFF292929), CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = WinnerYellow, modifier = Modifier.size(94.dp))
+        }
+        Spacer(Modifier.height(18.dp))
+        Text(message, color = WinnerMuted, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun CompetitionCard(competition: Competition, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = WinnerSurface),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Icon(Icons.Default.EmojiEvents, null, tint = WinnerYellow, modifier = Modifier.size(43.dp))
+                Text(competition.name, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("⚽", fontSize = 35.sp)
+            }
+            Spacer(Modifier.height(18.dp))
+            Icon(Icons.Default.FormatListNumbered, null, tint = Color.White, modifier = Modifier.size(34.dp))
+            Text(if (competition.format == "LIGA") "Liga" else competition.format, color = Color.White, fontSize = 17.sp)
+            Spacer(Modifier.height(15.dp))
+            HorizontalDivider(color = WinnerMuted)
+            Row(Modifier.fillMaxWidth().padding(top = 13.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                Icon(Icons.Default.Share, "Compartilhar", tint = Color.White)
+                Icon(Icons.Default.Delete, "Excluir", tint = Color.White)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompetitionWizard(
+    onBack: () -> Unit,
+    onSave: (String, String, Int, Int, Int) -> Unit
+) {
+    var step by remember { mutableIntStateOf(0) }
+    var name by remember { mutableStateOf("") }
+    var format by remember { mutableStateOf("LIGA") }
+    var matches by remember { mutableIntStateOf(2) }
+    var win by remember { mutableIntStateOf(3) }
+    var draw by remember { mutableIntStateOf(1) }
+    var loss by remember { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxSize().background(WinnerBackground)) {
+        Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = if (step == 0) onBack else { { step-- } }) { Icon(Icons.Default.ArrowBack, null, tint = Color.White) }
+            Text("Criar torneio", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+            Text("${step + 1}/4", color = WinnerYellow, modifier = Modifier.padding(end = 12.dp))
+        }
+        Row(Modifier.fillMaxWidth().height(58.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+            listOf(Icons.Default.Info, Icons.Default.SportsSoccer, Icons.Default.BarChart, Icons.Default.Rule).forEachIndexed { index, icon ->
+                Icon(icon, null, tint = if (step == index) WinnerYellow else Color.White, modifier = Modifier.size(27.dp).clickable { step = index })
+            }
+        }
+        HorizontalDivider(color = Color(0xFF353535))
+        Column(Modifier.weight(1f).fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            when (step) {
+                0 -> {
+                    Text("Competição", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    OutlinedTextField(name, { name = it }, label = { Text("Nome") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                }
+                1 -> {
+                    Text("Selecione um formato", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    listOf("LIGA", "COPA", "MATA-MATA").forEach { option ->
+                        Row(Modifier.fillMaxWidth().clickable { format = option }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = format == option, onClick = { format = option }, colors = RadioButtonDefaults.colors(selectedColor = WinnerYellow))
+                            Spacer(Modifier.width(12.dp))
+                            Text(when(option) { "LIGA" -> "Liga"; "COPA" -> "Copa"; else -> "Mata-mata" }, color = Color.White, fontSize = 18.sp)
+                        }
+                    }
+                }
+                2 -> {
+                    Text("Estatísticas", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("Configuração de pontos da competição", color = WinnerMuted)
+                    NumberSetting("Número de encontros", matches, { matches = it.coerceIn(1, 4) })
+                    NumberSetting("Pontos por uma vitória", win, { win = it.coerceIn(0, 10) })
+                    NumberSetting("Pontos por um empate", draw, { draw = it.coerceIn(0, 10) })
+                    NumberSetting("Pontos por uma derrota", loss, { loss = it.coerceIn(0, 10) })
+                }
+                3 -> {
+                    Text("Regras", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("Critérios de classificação", color = Color.White)
+                    Text("Total de pontos • Saldo de gols • Gols marcados", color = WinnerMuted)
+                    Text("Promoção/rebaixamento e pontos bônus/penalidades poderão ser configurados nas regras da competição.", color = WinnerMuted)
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(18.dp), horizontalArrangement = Arrangement.End) {
+            if (step < 3) {
+                Button(onClick = { step++ }, enabled = step != 0 || name.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = WinnerYellow, contentColor = Color.Black)) { Text("PRÓXIMO") }
+            } else {
+                Button(onClick = { if (name.isNotBlank()) onSave(name.trim(), format, win, draw, loss) }, enabled = name.isNotBlank(), colors = ButtonDefaults.buttonColors(containerColor = WinnerYellow, contentColor = Color.Black)) {
+                    Icon(Icons.Default.Save, null); Spacer(Modifier.width(8.dp)); Text("SALVAR")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NumberSetting(label: String, value: Int, onChange: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, color = Color.White, modifier = Modifier.weight(1f))
+        IconButton(onClick = { onChange(value - 1) }) { Icon(Icons.Default.RemoveCircle, null, tint = Color.White) }
+        Text(value.toString(), color = Color.White, modifier = Modifier.padding(horizontal = 10.dp))
+        IconButton(onClick = { onChange(value + 1) }) { Icon(Icons.Default.AddCircle, null, tint = Color.White) }
+    }
+}
+
+@Composable
+private fun CompetitionDetails(database: WinnerDatabase, competitionId: Long, onBack: () -> Unit) {
+    val competitions by database.competitionDao().observeAll().collectAsState(initial = emptyList())
+    val seasons by database.seasonDao().observeAll().collectAsState(initial = emptyList())
+    val teams by database.teamDao().observeTeams().collectAsState(initial = emptyList())
+    val competition = competitions.firstOrNull { it.id == competitionId }
+    val season = seasons.firstOrNull { it.competitionId == competitionId }
+    var detailTab by remember { mutableIntStateOf(0) }
+    val entries by if (season == null) remember { mutableStateOf(emptyList<CompetitionEntry>()) } else database.competitionEntryDao().observeForSeason(season.id).collectAsState(initial = emptyList())
+    val matches by if (season == null) remember { mutableStateOf(emptyList<Match>()) } else database.matchDao().observeForSeason(season.id).collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+    var table by remember { mutableStateOf(emptyList<com.starknova.winner.domain.StandingRow>()) }
+    var showClubPicker by remember { mutableStateOf(false) }
+
+    Column(Modifier.fillMaxSize().background(WinnerBackground)) {
+        Row(Modifier.fillMaxWidth().height(76.dp).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, null, tint = Color.White) }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(competition?.name ?: "Torneio", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                Text(listOf("Detalhes", "Clubes", "Classificação", "Partidas", "Estatísticas", "Gráficos")[detailTab], color = Color.White)
+            }
+            IconButton(onClick = { }) { Icon(Icons.Default.Save, null, tint = WinnerYellow) }
+            IconButton(onClick = { }) { Icon(Icons.Default.MoreVert, null, tint = Color.White) }
+        }
+        Row(Modifier.fillMaxWidth().height(62.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            val icons = listOf(Icons.Default.Info, Icons.Default.Groups, Icons.Default.FormatListNumbered, Icons.Default.CalendarMonth, Icons.Default.BarChart, Icons.Default.ShowChart)
+            icons.forEachIndexed { index, icon ->
+                Column(Modifier.weight(1f).fillMaxHeight().clickable { detailTab = index }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Icon(icon, null, tint = if (detailTab == index) WinnerYellow else Color.White, modifier = Modifier.size(27.dp))
+                    Spacer(Modifier.height(8.dp))
+                    Box(Modifier.fillMaxWidth().height(4.dp).background(if (detailTab == index) WinnerYellow else Color.Transparent))
+                }
+            }
+        }
+        HorizontalDivider(color = Color(0xFF353535))
+        when (detailTab) {
+            0 -> {
+                Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Text("Nome", color = WinnerMuted)
+                    Text(competition?.name ?: "", color = Color.White, fontSize = 22.sp)
+                    HorizontalDivider(color = WinnerMuted)
+                    Text("Formato", color = WinnerMuted)
+                    Text(if (competition?.format == "LIGA") "Liga" else competition?.format ?: "", color = Color.White, fontSize = 19.sp)
+                    Text("Número de encontros", color = WinnerMuted)
+                    Text("2", color = Color.White, fontSize = 18.sp)
+                    Text("Pontos por vitória / empate / derrota", color = WinnerMuted)
+                    Text("${competition?.pointsWin ?: 3} / ${competition?.pointsDraw ?: 1} / ${competition?.pointsLoss ?: 0}", color = Color.White)
+                    Text("Critérios de classificação", color = WinnerMuted)
+                    Text("Total de pontos • Saldo de gols • Gols marcados", color = Color.White)
+                }
+            }
+            1 -> {
+                Column(Modifier.fillMaxSize().padding(16.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Clubes participantes", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        TextButton(onClick = { showClubPicker = !showClubPicker }) { Text(if (showClubPicker) "FECHAR" else "ADICIONAR CLUBES", color = WinnerYellow) }
+                    }
+                    if (showClubPicker) {
+                        Text("Selecione os clubes cadastrados na aba Clubes:", color = WinnerMuted)
+                        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            items(teams.filter { team -> entries.none { it.teamId == team.id } }, key = { it.id }) { team ->
+                                Row(Modifier.fillMaxWidth().clickable {
+                                    val s = season
+                                    if (s != null) scope.launch { database.competitionEntryDao().insert(CompetitionEntry(seasonId = s.id, teamId = team.id)) }
+                                }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.AddCircle, null, tint = WinnerYellow)
+                                    Spacer(Modifier.width(10.dp))
+                                    Text(team.name, color = Color.White)
+                                }
+                            }
+                        }
+                    }
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(entries, key = { it.id }) { entry ->
+                            val team = teams.firstOrNull { it.id == entry.teamId }
+                            Card(colors = CardDefaults.cardColors(containerColor = WinnerSurface), modifier = Modifier.fillMaxWidth()) {
+                                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Shield, null, tint = WinnerYellow)
+                                    Spacer(Modifier.width(12.dp))
+                                    Text(team?.name ?: "Clube #${entry.teamId}", color = Color.White)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            2 -> {
+                Column(Modifier.fillMaxSize().padding(16.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("CLASSIFICAÇÃO", color = Color.White, fontWeight = FontWeight.Bold)
+                        IconButton(onClick = {
+                            scope.launch {
+                                val rule = competition
+                                table = StandingsCalculator.calculate(entries.map { it.teamId }, matches.filter { it.stage == "REGULAR" && it.status == "FINALIZADA" }, rule?.pointsWin ?: 3, rule?.pointsDraw ?: 1, rule?.pointsLoss ?: 0)
+                            }
+                        }) { Icon(Icons.Default.Refresh, null, tint = Color.White) }
+                    }
+                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Clube", color = WinnerMuted); Text("PTS  J  SG", color = WinnerMuted)
+                    }
+                    if (table.isEmpty()) Text("Atualize a classificação para calcular os dados dos jogos.", color = WinnerMuted)
+                    table.forEachIndexed { index, row ->
+                        val team = teams.firstOrNull { it.id == row.teamId }
+                        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("${index + 1}", color = WinnerYellow, modifier = Modifier.width(28.dp))
+                            Text(team?.name ?: "Equipe", color = Color.White, modifier = Modifier.weight(1f))
+                            Text("${row.points}   ${row.played}   ${row.goalDifference}", color = Color.White)
+                        }
+                        HorizontalDivider(color = Color(0xFF353535))
+                    }
+                }
+            }
+            3 -> {
+                Column(Modifier.fillMaxSize().padding(16.dp)) {
+                    if (matches.isEmpty()) {
+                        EmptyWinnerState(Icons.Default.CalendarMonth, "Nenhuma partida cadastrada")
+                    } else {
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(matches, key = { it.id }) { match ->
+                                val home = teams.firstOrNull { it.id == match.homeTeamId }?.name ?: "Casa"
+                                val away = teams.firstOrNull { it.id == match.awayTeamId }?.name ?: "Fora"
+                                Card(colors = CardDefaults.cardColors(containerColor = WinnerSurface)) {
+                                    Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        Text(home, color = Color.White)
+                                        Text(if (match.status == "FINALIZADA") "${match.homeScore} x ${match.awayScore}" else "vs", color = WinnerYellow)
+                                        Text(away, color = Color.White)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            4 -> EmptyWinnerState(Icons.Default.BarChart, "As estatísticas aparecerão com os resultados das partidas")
+            else -> EmptyWinnerState(Icons.Default.ShowChart, "Os gráficos aparecerão com o andamento da competição")
+        }
+    }
+}
