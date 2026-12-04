@@ -11,13 +11,13 @@ data class Federation(@PrimaryKey(autoGenerate = true) val id: Long = 0, val nam
 data class LeagueDivision(@PrimaryKey(autoGenerate = true) val id: Long = 0, val federationId: Long, val tier: Int, val name: String, val clubsCount: Int = 10, val regularRounds: Int = 18, val promotionSpots: Int = 0, val titlePlayoffSpots: Int = 4, val relegationSpots: Int = 4, val promotionTargetTier: Int? = null, val relegationTargetTier: Int? = null, val seasonFormat: String = "double_round_robin")
 
 @Entity(tableName = "players")
-data class Player(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val position: String = "", val nationality: String = "", val overall: Int = 60, val marketValueEur: Long = 0)
+data class Player(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val position: String = "", val nationality: String = "", @ColumnInfo(defaultValue = "60") val overall: Int = 60, @ColumnInfo(defaultValue = "0") val marketValueEur: Long = 0)
 
 @Entity(tableName = "player_registrations")
 data class PlayerRegistration(@PrimaryKey(autoGenerate = true) val id: Long = 0, val playerId: Long, val teamId: Long, val startDate: Long, val endDate: Long? = null, val registrationType: String = "CONTRATO")
 
 @Entity(tableName = "player_transfers")
-data class PlayerTransfer(@PrimaryKey(autoGenerate = true) val id: Long = 0, val playerId: Long, val fromTeamId: Long?, val toTeamId: Long, val transferType: String, val transferDate: Long, val notes: String = "", val feeEur: Long = 0)
+data class PlayerTransfer(@PrimaryKey(autoGenerate = true) val id: Long = 0, val playerId: Long, val fromTeamId: Long?, val toTeamId: Long, val transferType: String, val transferDate: Long, val notes: String = "", @ColumnInfo(defaultValue = "0") val feeEur: Long = 0)
 
 @Entity(tableName = "competitions")
 data class Competition(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val format: String = "LIGA", val pointsWin: Int = 3, val pointsDraw: Int = 1, val pointsLoss: Int = 0, val federationId: Long? = null, val logoUri: String? = null)
