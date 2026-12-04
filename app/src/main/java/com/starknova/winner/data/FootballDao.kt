@@ -25,6 +25,7 @@ interface PlayerDao {
 @Dao
 interface RegistrationDao {
     @Query("SELECT * FROM player_registrations WHERE playerId = :playerId ORDER BY startDate DESC") fun observeHistory(playerId: Long): Flow<List<PlayerRegistration>>
+    @Query("SELECT AVG(p.overall) FROM player_registrations r INNER JOIN players p ON p.id = r.playerId WHERE r.teamId = :teamId AND r.endDate IS NULL") suspend fun averageOverall(teamId: Long): Double?
     @Query("UPDATE player_registrations SET endDate = :endDate WHERE playerId = :playerId AND endDate IS NULL") suspend fun closeCurrentRegistration(playerId: Long, endDate: Long)
     @Insert suspend fun insert(registration: PlayerRegistration)
 }
@@ -60,6 +61,7 @@ interface MatchDao {
     @Query("SELECT * FROM matches WHERE seasonId = :seasonId AND stage = 'REGULAR'") suspend fun regularForSeason(seasonId: Long): List<Match>
     @Insert suspend fun insert(match: Match): Long
     @Insert suspend fun insertAll(matches: List<Match>): List<Long>
+    @Query("UPDATE matches SET kickoff = :kickoff WHERE id = :matchId") suspend fun setKickoff(matchId: Long, kickoff: Long)
     @Query("UPDATE matches SET homeScore = :homeScore, awayScore = :awayScore, status = 'FINALIZADA' WHERE id = :matchId")
     suspend fun recordResult(matchId: Long, homeScore: Int, awayScore: Int)
 }
