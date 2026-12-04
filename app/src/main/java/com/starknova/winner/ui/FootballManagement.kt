@@ -13,7 +13,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -249,7 +249,7 @@ private fun SeasonsPanel(database: WinnerDatabase) {
                 name = ""
             }
         }, enabled = competitionId != null && divisionId != null && name.isNotBlank()) { Text("Criar temporada da divisão") }
-        Divider()
+        HorizontalDivider()
         Text("Temporadas cadastradas")
         seasons.forEach { season ->
             val divisionName = divisions.firstOrNull { it.id == season.divisionId }?.name ?: "Sem divisão"
