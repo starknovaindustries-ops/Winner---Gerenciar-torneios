@@ -14,6 +14,7 @@ interface FederationDao {
 @Dao
 interface LeagueDivisionDao {
     @Query("SELECT * FROM league_divisions WHERE federationId = :federationId ORDER BY tier") fun observeForFederation(federationId: Long): Flow<List<LeagueDivision>>
+    @Query("SELECT * FROM league_divisions WHERE federationId = :federationId ORDER BY tier") suspend fun getForFederation(federationId: Long): List<LeagueDivision>
 }
 @Dao
 interface PlayerDao {
@@ -39,18 +40,25 @@ interface CompetitionDao {
 @Dao
 interface SeasonDao {
     @Query("SELECT * FROM seasons ORDER BY id DESC") fun observeAll(): Flow<List<Season>>
+    @Query("SELECT * FROM seasons WHERE id = :id LIMIT 1") suspend fun getById(id: Long): Season?
+    @Query("SELECT * FROM seasons WHERE competitionId = :competitionId AND divisionId = :divisionId AND name = :name LIMIT 1") suspend fun findDivisionSeason(competitionId: Long, divisionId: Long, name: String): Season?
     @Insert suspend fun insert(season: Season): Long
 }
 @Dao
 interface CompetitionEntryDao {
     @Query("SELECT * FROM competition_entries WHERE seasonId = :seasonId") fun observeForSeason(seasonId: Long): Flow<List<CompetitionEntry>>
+    @Query("SELECT * FROM competition_entries WHERE seasonId = :seasonId") suspend fun getForSeason(seasonId: Long): List<CompetitionEntry>
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insert(entry: CompetitionEntry)
+    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertAll(entries: List<CompetitionEntry>)
 }
 @Dao
 interface MatchDao {
     @Query("SELECT * FROM matches WHERE seasonId = :seasonId ORDER BY round, kickoff") fun observeForSeason(seasonId: Long): Flow<List<Match>>
     @Query("SELECT * FROM matches WHERE seasonId = :seasonId AND status = 'FINALIZADA'") suspend fun completedForSeason(seasonId: Long): List<Match>
+    @Query("SELECT * FROM matches WHERE seasonId = :seasonId AND stage = :stage") suspend fun getByStage(seasonId: Long, stage: String): List<Match>
+    @Query("SELECT * FROM matches WHERE seasonId = :seasonId AND stage = 'REGULAR'") suspend fun regularForSeason(seasonId: Long): List<Match>
     @Insert suspend fun insert(match: Match): Long
+    @Insert suspend fun insertAll(matches: List<Match>): List<Long>
     @Query("UPDATE matches SET homeScore = :homeScore, awayScore = :awayScore, status = 'FINALIZADA' WHERE id = :matchId")
     suspend fun recordResult(matchId: Long, homeScore: Int, awayScore: Int)
 }
