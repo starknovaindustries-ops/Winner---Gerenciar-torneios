@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.starknova.winner.data.*
 import com.starknova.winner.domain.StandingsCalculator
+import com.starknova.winner.domain.MatchSimulationService
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 
@@ -82,9 +83,9 @@ fun WinnerHome(database: WinnerDatabase) {
                             database.teamDao().insert(Team(name = name, country = country, type = type))
                         }
                     },
-                    onAddPlayer = { name, position, nationality ->
+                    onAddPlayer = { name, position, nationality, overall ->
                         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
-                            database.playerDao().insert(Player(name = name, position = position, nationality = nationality))
+                            database.playerDao().insert(Player(name = name, position = position, nationality = nationality, overall = overall))
                         }
                     }
                 )
@@ -103,7 +104,7 @@ private fun HomeContent(
     onCreate: () -> Unit,
     onOpenCompetition: (Long) -> Unit,
     onAddTeam: (String, String, String) -> Unit,
-    onAddPlayer: (String, String, String) -> Unit
+    onAddPlayer: (String, String, String, Int) -> Unit
 ) {
     var showTeamForm by remember { mutableStateOf(false) }
     var showPlayerForm by remember { mutableStateOf(false) }
@@ -113,6 +114,7 @@ private fun HomeContent(
     var playerName by remember { mutableStateOf("") }
     var playerPosition by remember { mutableStateOf("") }
     var playerNationality by remember { mutableStateOf("") }
+    var playerOverall by remember { mutableStateOf("60") }
 
     Column(Modifier.fillMaxSize().background(WinnerBackground)) {
         Row(
@@ -187,14 +189,15 @@ private fun HomeContent(
                             OutlinedTextField(playerName, { playerName = it }, label = { Text("Nome do jogador") }, modifier = Modifier.fillMaxWidth())
                             OutlinedTextField(playerPosition, { playerPosition = it }, label = { Text("Posição") }, modifier = Modifier.fillMaxWidth())
                             OutlinedTextField(playerNationality, { playerNationality = it }, label = { Text("Nacionalidade") }, modifier = Modifier.fillMaxWidth())
-                            Button(onClick = { if (playerName.isNotBlank()) { onAddPlayer(playerName.trim(), playerPosition.trim(), playerNationality.trim()); playerName = ""; playerPosition = ""; playerNationality = ""; showPlayerForm = false } }, enabled = playerName.isNotBlank()) { Text("Salvar jogador") }
+                            OutlinedTextField(playerOverall, { playerOverall = it.filter(Char::isDigit).take(2) }, label = { Text("Overall (1–99)") }, modifier = Modifier.fillMaxWidth())
+                            Button(onClick = { if (playerName.isNotBlank()) { onAddPlayer(playerName.trim(), playerPosition.trim(), playerNationality.trim(), (playerOverall.toIntOrNull() ?: 60).coerceIn(1, 99)); playerName = ""; playerPosition = ""; playerNationality = ""; playerOverall = "60"; showPlayerForm = false } }, enabled = playerName.isNotBlank()) { Text("Salvar jogador") }
                         }
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(players, key = { it.id }) { player ->
                                 Card(colors = CardDefaults.cardColors(containerColor = WinnerSurface), modifier = Modifier.fillMaxWidth()) {
                                     Column(Modifier.padding(14.dp)) {
                                         Text(player.name, color = Color.White, fontWeight = FontWeight.Medium)
-                                        Text("${player.position} • ${player.nationality}", color = WinnerMuted, fontSize = 12.sp)
+                                        Text("${player.position} • ${player.nationality} • OVR ${player.overall}", color = WinnerMuted, fontSize = 12.sp)
                                     }
                                 }
                             }
@@ -458,6 +461,11 @@ private fun CompetitionDetails(database: WinnerDatabase, competitionId: Long, on
             }
             3 -> {
                 Column(Modifier.fillMaxSize().padding(16.dp)) {
+                    if (season != null && matches.any { it.stage == "REGULAR" } && matches.all { it.kickoff == null }) {
+                        Button(onClick = { scope.launch { MatchSimulationService.scheduleSeason(database, season.id, System.currentTimeMillis()) } }, colors = ButtonDefaults.buttonColors(containerColor = WinnerYellow, contentColor = Color.Black)) {
+                            Text("GERAR CALENDÁRIO SIMULADO")
+                        }
+                    }
                     if (matches.isEmpty()) {
                         EmptyWinnerState(Icons.Default.CalendarMonth, "Nenhuma partida cadastrada")
                     } else {
@@ -466,10 +474,20 @@ private fun CompetitionDetails(database: WinnerDatabase, competitionId: Long, on
                                 val home = teams.firstOrNull { it.id == match.homeTeamId }?.name ?: "Casa"
                                 val away = teams.firstOrNull { it.id == match.awayTeamId }?.name ?: "Fora"
                                 Card(colors = CardDefaults.cardColors(containerColor = WinnerSurface)) {
-                                    Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        Text(home, color = Color.White)
-                                        Text(if (match.status == "FINALIZADA") "${match.homeScore} x ${match.awayScore}" else "vs", color = WinnerYellow)
-                                        Text(away, color = Color.White)
+                                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                            Text(home, color = Color.White)
+                                            Text(if (match.status == "FINALIZADA") "${match.homeScore} x ${match.awayScore}" else "vs", color = WinnerYellow)
+                                            Text(away, color = Color.White)
+                                        }
+                                        if (match.kickoff != null) {
+                                            Text(java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale("pt", "BR")).format(java.util.Date(match.kickoff)), color = WinnerMuted, fontSize = 12.sp)
+                                        }
+                                        if (match.status != "FINALIZADA" && match.stage == "REGULAR") {
+                                            TextButton(onClick = { scope.launch { MatchSimulationService.simulate(database, match.id) } }) {
+                                                Text("SIMULAR PARTIDA • OVR", color = WinnerYellow)
+                                            }
+                                        }
                                     }
                                 }
                             }
