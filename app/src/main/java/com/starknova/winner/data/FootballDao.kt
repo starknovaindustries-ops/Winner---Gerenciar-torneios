@@ -26,6 +26,7 @@ interface PlayerDao {
 interface RegistrationDao {
     @Query("SELECT * FROM player_registrations WHERE playerId = :playerId ORDER BY startDate DESC") fun observeHistory(playerId: Long): Flow<List<PlayerRegistration>>
     @Query("SELECT AVG(p.overall) FROM player_registrations r INNER JOIN players p ON p.id = r.playerId WHERE r.teamId = :teamId AND r.endDate IS NULL") suspend fun averageOverall(teamId: Long): Double?
+    @Query("SELECT * FROM player_registrations WHERE playerId = :playerId AND endDate IS NULL ORDER BY startDate DESC LIMIT 1") suspend fun currentForPlayer(playerId: Long): PlayerRegistration?
     @Query("UPDATE player_registrations SET endDate = :endDate WHERE playerId = :playerId AND endDate IS NULL") suspend fun closeCurrentRegistration(playerId: Long, endDate: Long)
     @Insert suspend fun insert(registration: PlayerRegistration)
 }
