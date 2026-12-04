@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.starknova.winner.data.*
 import com.starknova.winner.domain.StandingsCalculator
+import com.starknova.winner.domain.LeagueCompetitionService
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 
@@ -218,19 +219,58 @@ private fun SeasonsPanel(database: WinnerDatabase) {
     val competitions by database.competitionDao().observeAll().collectAsState(initial = emptyList())
     val seasons by database.seasonDao().observeAll().collectAsState(initial = emptyList())
     val teams by database.teamDao().observeTeams().collectAsState(initial = emptyList())
+    val federations by database.federationDao().observeAll().collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
     var competitionId by remember { mutableStateOf<Long?>(null) }
+    var federationId by remember { mutableStateOf<Long?>(null) }
+    var divisionId by remember { mutableStateOf<Long?>(null) }
     var name by remember { mutableStateOf("") }
     var seasonId by remember { mutableStateOf<Long?>(null) }
+    var currentName by remember { mutableStateOf("") }
+    var nextName by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf("") }
+    val divisions by if (federationId == null) remember { mutableStateOf(emptyList<LeagueDivision>()) } else database.leagueDivisionDao().observeForFederation(federationId!!).collectAsState(initial = emptyList())
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Criação de temporadas", style = MaterialTheme.typography.titleLarge)
+        Text("Temporadas por divisão", style = MaterialTheme.typography.titleLarge)
+        Text("Competição")
         competitions.forEach { c -> Button(onClick = { competitionId = c.id }) { Text(if (competitionId == c.id) "✓ ${c.name}" else c.name) } }
+        Text("Federação")
+        federations.forEach { f -> Button(onClick = { federationId = f.id; divisionId = null }) { Text(if (federationId == f.id) "✓ ${f.name}" else f.name) } }
+        Text("Divisão da temporada")
+        divisions.forEach { d -> Button(onClick = { divisionId = d.id }) { Text(if (divisionId == d.id) "✓ ${d.name}" else d.name) } }
         OutlinedTextField(name, { name = it }, label = { Text("Nome/ano da temporada") }, modifier = Modifier.fillMaxWidth())
-        Button(onClick = { val id = competitionId; if (id != null) scope.launch { database.seasonDao().insert(Season(competitionId = id, name = name.trim())); name = "" } }, enabled = competitionId != null && name.isNotBlank()) { Text("Criar temporada") }
-        Text("Temporadas", style = MaterialTheme.typography.titleMedium)
-        seasons.forEach { s -> Button(onClick = { seasonId = s.id }) { Text(if (seasonId == s.id) "✓ ${s.name}" else "${s.name} (#${s.id})") } }
+        Button(onClick = {
+            val comp = competitionId
+            val division = divisionId
+            if (comp != null && division != null && name.isNotBlank()) scope.launch {
+                database.seasonDao().insert(Season(competitionId = comp, name = name.trim(), divisionId = division))
+                message = "Temporada criada."
+                name = ""
+            }
+        }, enabled = competitionId != null && divisionId != null && name.isNotBlank()) { Text("Criar temporada da divisão") }
+        Divider()
+        Text("Temporadas cadastradas")
+        seasons.forEach { season ->
+            val divisionName = divisions.firstOrNull { it.id == season.divisionId }?.name ?: "Sem divisão"
+            Button(onClick = { seasonId = season.id }) { Text(if (seasonId == season.id) "✓ ${season.name} • $divisionName" else "${season.name} • $divisionName") }
+        }
         Text("Inscrever equipes na temporada selecionada")
-        teams.forEach { team -> Button(onClick = { val id = seasonId; if (id != null) scope.launch { database.competitionEntryDao().insert(CompetitionEntry(seasonId = id, teamId = team.id)) } }, enabled = seasonId != null) { Text("Inscrever ${team.name}") } }
+        teams.forEach { team -> Button(onClick = { val id = seasonId; if (id != null) scope.launch { database.competitionEntryDao().insert(CompetitionEntry(seasonId = id, teamId = team.id)); message = "Equipe inscrita." } }, enabled = seasonId != null) { Text("Inscrever ${team.name}") } }
+        Divider()
+        Text("Encerrar temporada e aplicar acessos/rebaixamentos", style = MaterialTheme.typography.titleMedium)
+        OutlinedTextField(currentName, { currentName = it }, label = { Text("Nome da temporada concluída") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(nextName, { nextName = it }, label = { Text("Nome da próxima temporada") }, modifier = Modifier.fillMaxWidth())
+        Button(onClick = {
+            val fed = federationId
+            val comp = competitionId
+            if (fed != null && comp != null) scope.launch {
+                message = try {
+                    val count = LeagueCompetitionService.applyPromotionRelegation(database, fed, comp, currentName.trim(), nextName.trim())
+                    "Acessos/rebaixamentos aplicados. ${count} novas temporadas criadas."
+                } catch (error: Exception) { error.message ?: "Não foi possível aplicar a movimentação." }
+            }
+        }, enabled = federationId != null && competitionId != null && currentName.isNotBlank() && nextName.isNotBlank()) { Text("Aplicar movimentações") }
+        if (message.isNotBlank()) Text(message)
     }
 }
 
