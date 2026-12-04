@@ -1,0 +1,264 @@
+package com.starknova.winner.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.starknova.winner.data.*
+import com.starknova.winner.domain.StandingsCalculator
+import kotlinx.coroutines.launch
+
+private val sections = listOf("Equipes", "Jogadores", "Transferências", "Competições", "Temporadas", "Partidas", "Tabela")
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FootballManagement(database: WinnerDatabase) {
+    var selected by remember { mutableIntStateOf(0) }
+    Scaffold(topBar = { TopAppBar(title = { Text("WINNER • Gerenciar Torneios") }) }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            TabRow(selectedTabIndex = selected) {
+                sections.forEachIndexed { index, label ->
+                    Tab(selected = selected == index, onClick = { selected = index }, text = { Text(label, maxLines = 1) })
+                }
+            }
+            when (selected) {
+                0 -> TeamsPanel(database)
+                1 -> PlayersPanel(database)
+                2 -> TransfersPanel(database)
+                3 -> CompetitionsPanel(database)
+                4 -> SeasonsPanel(database)
+                5 -> MatchesPanel(database)
+                else -> StandingsPanel(database)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TeamsPanel(database: WinnerDatabase) {
+    val teams by database.teamDao().observeTeams().collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+    var name by remember { mutableStateOf("") }
+    var country by remember { mutableStateOf("") }
+    var type by remember { mutableStateOf("Clube") }
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Clubes e seleções", style = MaterialTheme.typography.titleLarge)
+        OutlinedTextField(name, { name = it }, label = { Text("Nome") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(country, { country = it }, label = { Text("País") }, modifier = Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { type = "Clube" }) { Text(if (type == "Clube") "✓ Clube" else "Clube") }
+            Button(onClick = { type = "Seleção" }) { Text(if (type == "Seleção") "✓ Seleção" else "Seleção") }
+            Button(onClick = { if (name.isNotBlank()) scope.launch { database.teamDao().insert(Team(name = name.trim(), type = type, country = country.trim())); name = ""; country = "" } }, enabled = name.isNotBlank()) { Text("Adicionar") }
+        }
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(teams, key = { it.id }) { team ->
+                Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(12.dp)) {
+                    Text(team.name, style = MaterialTheme.typography.titleMedium)
+                    Text("ID ${team.id} • ${team.type} • ${team.country}")
+                } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayersPanel(database: WinnerDatabase) {
+    val players by database.playerDao().observeAll().collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+    var name by remember { mutableStateOf("") }
+    var position by remember { mutableStateOf("") }
+    var nationality by remember { mutableStateOf("") }
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Cadastro de jogadores", style = MaterialTheme.typography.titleLarge)
+        OutlinedTextField(name, { name = it }, label = { Text("Nome do jogador") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(position, { position = it }, label = { Text("Posição") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(nationality, { nationality = it }, label = { Text("Nacionalidade") }, modifier = Modifier.fillMaxWidth())
+        Button(onClick = { scope.launch { database.playerDao().insert(Player(name = name.trim(), position = position.trim(), nationality = nationality.trim())); name = ""; position = ""; nationality = "" } }, enabled = name.isNotBlank()) { Text("Cadastrar jogador") }
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(players, key = { it.id }) { player -> Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(12.dp)) {
+                Text(player.name, style = MaterialTheme.typography.titleMedium)
+                Text("ID ${player.id} • ${player.position} • ${player.nationality}")
+            } } }
+        }
+    }
+}
+
+@Composable
+private fun TransfersPanel(database: WinnerDatabase) {
+    val players by database.playerDao().observeAll().collectAsState(initial = emptyList())
+    val teams by database.teamDao().observeTeams().collectAsState(initial = emptyList())
+    val transfers by database.transferDao().observeAll().collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+    var playerId by remember { mutableStateOf<Long?>(null) }
+    var fromTeamId by remember { mutableStateOf<Long?>(null) }
+    var toTeamId by remember { mutableStateOf<Long?>(null) }
+    var type by remember { mutableStateOf("DEFINITIVA") }
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Histórico de transferências", style = MaterialTheme.typography.titleLarge)
+        Text("Selecione o jogador")
+        players.forEach { p -> Button(onClick = { playerId = p.id }) { Text(if (playerId == p.id) "✓ ${p.name}" else p.name) } }
+        Text("Clube de origem (opcional para primeiro vínculo)")
+        teams.forEach { t -> Button(onClick = { fromTeamId = t.id }) { Text(if (fromTeamId == t.id) "✓ ${t.name}" else t.name) } }
+        Text("Clube de destino")
+        teams.forEach { t -> Button(onClick = { toTeamId = t.id }) { Text(if (toTeamId == t.id) "✓ ${t.name}" else t.name) } }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { type = "DEFINITIVA" }) { Text(if (type == "DEFINITIVA") "✓ Definitiva" else "Definitiva") }
+            Button(onClick = { type = "EMPRESTIMO" }) { Text(if (type == "EMPRESTIMO") "✓ Empréstimo" else "Empréstimo") }
+        }
+        Button(onClick = {
+            val p = playerId
+            val destination = toTeamId
+            if (p != null && destination != null) scope.launch {
+                FootballRepository(database).registerTransfer(p, fromTeamId, destination, type, System.currentTimeMillis())
+                playerId = null; fromTeamId = null; toTeamId = null
+            }
+        }, enabled = playerId != null && toTeamId != null && fromTeamId != toTeamId) { Text("Registrar transferência") }
+        Text("Movimentações registradas", style = MaterialTheme.typography.titleMedium)
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(transfers, key = { it.id }) { transfer ->
+                val playerName = players.firstOrNull { it.id == transfer.playerId }?.name ?: "Jogador #${transfer.playerId}"
+                val destination = teams.firstOrNull { it.id == transfer.toTeamId }?.name ?: "Equipe #${transfer.toTeamId}"
+                val origin = teams.firstOrNull { it.id == transfer.fromTeamId }?.name ?: "Primeiro vínculo"
+                Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(10.dp)) {
+                    Text(playerName, style = MaterialTheme.typography.titleMedium)
+                    Text("$origin → $destination • ${transfer.transferType}")
+                } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompetitionsPanel(database: WinnerDatabase) {
+    val competitions by database.competitionDao().observeAll().collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+    var name by remember { mutableStateOf("") }
+    var format by remember { mutableStateOf("LIGA") }
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Cadastro de competições", style = MaterialTheme.typography.titleLarge)
+        OutlinedTextField(name, { name = it }, label = { Text("Nome da competição") }, modifier = Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { format = "LIGA" }) { Text(if (format == "LIGA") "✓ Liga" else "Liga") }
+            Button(onClick = { format = "COPA" }) { Text(if (format == "COPA") "✓ Copa" else "Copa") }
+        }
+        Button(onClick = { scope.launch { database.competitionDao().insert(Competition(name = name.trim(), format = format)); name = "" } }, enabled = name.isNotBlank()) { Text("Criar competição") }
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(competitions, key = { it.id }) { c -> Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(12.dp)) {
+                Text(c.name, style = MaterialTheme.typography.titleMedium)
+                Text("ID ${c.id} • ${c.format} • Vitória ${c.pointsWin} pts")
+            } } }
+        }
+    }
+}
+
+@Composable
+private fun SeasonsPanel(database: WinnerDatabase) {
+    val competitions by database.competitionDao().observeAll().collectAsState(initial = emptyList())
+    val seasons by database.seasonDao().observeAll().collectAsState(initial = emptyList())
+    val teams by database.teamDao().observeTeams().collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+    var competitionId by remember { mutableStateOf<Long?>(null) }
+    var name by remember { mutableStateOf("") }
+    var seasonId by remember { mutableStateOf<Long?>(null) }
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Criação de temporadas", style = MaterialTheme.typography.titleLarge)
+        competitions.forEach { c -> Button(onClick = { competitionId = c.id }) { Text(if (competitionId == c.id) "✓ ${c.name}" else c.name) } }
+        OutlinedTextField(name, { name = it }, label = { Text("Nome/ano da temporada") }, modifier = Modifier.fillMaxWidth())
+        Button(onClick = { val id = competitionId; if (id != null) scope.launch { database.seasonDao().insert(Season(competitionId = id, name = name.trim())); name = "" } }, enabled = competitionId != null && name.isNotBlank()) { Text("Criar temporada") }
+        Text("Temporadas", style = MaterialTheme.typography.titleMedium)
+        seasons.forEach { s -> Button(onClick = { seasonId = s.id }) { Text(if (seasonId == s.id) "✓ ${s.name}" else "${s.name} (#${s.id})") } }
+        Text("Inscrever equipes na temporada selecionada")
+        teams.forEach { team -> Button(onClick = { val id = seasonId; if (id != null) scope.launch { database.competitionEntryDao().insert(CompetitionEntry(seasonId = id, teamId = team.id)) } }, enabled = seasonId != null) { Text("Inscrever ${team.name}") } }
+    }
+}
+
+@Composable
+private fun MatchesPanel(database: WinnerDatabase) {
+    val seasons by database.seasonDao().observeAll().collectAsState(initial = emptyList())
+    val teams by database.teamDao().observeTeams().collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+    var seasonId by remember { mutableStateOf<Long?>(null) }
+    var homeId by remember { mutableStateOf<Long?>(null) }
+    var awayId by remember { mutableStateOf<Long?>(null) }
+    var round by remember { mutableStateOf("1") }
+    var scoreHome by remember { mutableStateOf("") }
+    var scoreAway by remember { mutableStateOf("") }
+    var matchId by remember { mutableStateOf<Long?>(null) }
+    val matches by if (seasonId == null) remember { mutableStateOf(emptyList<Match>()) } else database.matchDao().observeForSeason(seasonId!!).collectAsState(initial = emptyList())
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Partidas e resultados", style = MaterialTheme.typography.titleLarge)
+        seasons.forEach { s -> Button(onClick = { seasonId = s.id }) { Text(if (seasonId == s.id) "✓ ${s.name}" else s.name) } }
+        Text("Mandante")
+        teams.forEach { t -> Button(onClick = { homeId = t.id }) { Text(if (homeId == t.id) "✓ ${t.name}" else t.name) } }
+        Text("Visitante")
+        teams.forEach { t -> Button(onClick = { awayId = t.id }) { Text(if (awayId == t.id) "✓ ${t.name}" else t.name) } }
+        OutlinedTextField(round, { round = it.filter(Char::isDigit) }, label = { Text("Rodada") })
+        Button(onClick = { val s = seasonId; val h = homeId; val a = awayId; if (s != null && h != null && a != null && h != a) scope.launch { database.matchDao().insert(Match(seasonId = s, homeTeamId = h, awayTeamId = a, round = round.toIntOrNull() ?: 1)); homeId = null; awayId = null } }, enabled = seasonId != null && homeId != null && awayId != null && homeId != awayId) { Text("Criar partida") }
+        Text("Registrar resultado", style = MaterialTheme.typography.titleMedium)
+        matches.filter { it.status != "FINALIZADA" }.forEach { m ->
+            val home = teams.firstOrNull { it.id == m.homeTeamId }?.name ?: "Mandante"
+            val away = teams.firstOrNull { it.id == m.awayTeamId }?.name ?: "Visitante"
+            Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("$home x $away • Rodada ${m.round}")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(scoreHome, { scoreHome = it.filter(Char::isDigit) }, label = { Text("Casa") }, modifier = Modifier.weight(1f))
+                    OutlinedTextField(scoreAway, { scoreAway = it.filter(Char::isDigit) }, label = { Text("Fora") }, modifier = Modifier.weight(1f))
+                }
+                Button(onClick = { val h = scoreHome.toIntOrNull(); val a = scoreAway.toIntOrNull(); if (h != null && a != null) scope.launch { database.matchDao().recordResult(m.id, h, a); scoreHome = ""; scoreAway = "" } }, enabled = scoreHome.toIntOrNull() != null && scoreAway.toIntOrNull() != null) { Text("Salvar placar") }
+            } }
+        }
+        matches.filter { it.status == "FINALIZADA" }.forEach { m ->
+            Text("${teams.firstOrNull { it.id == m.homeTeamId }?.name ?: "Casa"} ${m.homeScore} x ${m.awayScore} ${teams.firstOrNull { it.id == m.awayTeamId }?.name ?: "Fora"}")
+        }
+    }
+}
+
+@Composable
+private fun StandingsPanel(database: WinnerDatabase) {
+    val seasons by database.seasonDao().observeAll().collectAsState(initial = emptyList())
+    val teams by database.teamDao().observeTeams().collectAsState(initial = emptyList())
+    val scope = rememberCoroutineScope()
+    var seasonId by remember { mutableStateOf<Long?>(null) }
+    var rows by remember { mutableStateOf(emptyList<com.starknova.winner.domain.StandingRow>()) }
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Classificação automática", style = MaterialTheme.typography.titleLarge)
+        seasons.forEach { s -> Button(onClick = {
+            seasonId = s.id
+            scope.launch {
+                val entries = database.competitionEntryDao().observeForSeason(s.id)
+                val matchRows = database.matchDao().completedForSeason(s.id)
+                val comp = database.competitionDao().observeAll()
+                val allComps = comp.first()
+                val rules = allComps.firstOrNull { it.id == s.competitionId }
+                rows = StandingsCalculator.calculate(entries.first().map { it.teamId }, matchRows,
+                    rules?.pointsWin ?: 3, rules?.pointsDraw ?: 1, rules?.pointsLoss ?: 0)
+            }
+        }) { Text(if (seasonId == s.id) "✓ ${s.name}" else s.name) } }
+        Text("Equipe | P | J | V | E | D | SG", style = MaterialTheme.typography.labelMedium)
+        rows.forEachIndexed { index, row ->
+            val teamName = teams.firstOrNull { it.id == row.teamId }?.name ?: "Equipe #${row.teamId}"
+            Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(10.dp)) {
+                Text("${index + 1}. $teamName • ${row.points} pts", style = MaterialTheme.typography.titleMedium)
+                Text("${row.played} J • ${row.wins} V • ${row.draws} E • ${row.losses} D • SG ${row.goalDifference}")
+            } }
+        }
+        if (seasonId == null) Text("Selecione uma temporada para calcular a tabela.")
+    }
+}
