@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -71,6 +74,7 @@ private fun FederationsPanel(database: WinnerDatabase) {
         Button(onClick = { if (name.isNotBlank()) scope.launch { database.federationDao().insert(Federation(name = name.trim(), country = country.trim(), logoUri = logoUri.trim().ifBlank { null })); name = ""; country = ""; logoUri = "" } }, enabled = name.isNotBlank()) { Text("Criar federação") }
         federations.forEach { federation ->
             Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(12.dp)) {
+                if (!federation.logoUri.isNullOrBlank()) AsyncImage(model = federation.logoUri, contentDescription = "Logo", modifier = Modifier.fillMaxWidth().height(88.dp), contentScale = ContentScale.Fit)
                 Text(federation.name, style = MaterialTheme.typography.titleMedium)
                 Text(if (federation.isDefault) "Padrão do jogo" else federation.country)
                 Button(onClick = { selectedId = federation.id }) { Text(if (selectedId == federation.id) "Selecionada" else "Ver ligas") }
@@ -107,6 +111,7 @@ private fun TeamsPanel(database: WinnerDatabase) {
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(teams, key = { it.id }) { team ->
                 Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(12.dp)) {
+                    if (!team.logoUri.isNullOrBlank()) AsyncImage(model = team.logoUri, contentDescription = "Escudo", modifier = Modifier.fillMaxWidth().height(88.dp), contentScale = ContentScale.Fit)
                     Text(team.name, style = MaterialTheme.typography.titleMedium)
                     Text("ID ${team.id} • ${team.type} • ${team.country}")
                 } }
@@ -200,6 +205,7 @@ private fun CompetitionsPanel(database: WinnerDatabase) {
         Button(onClick = { scope.launch { database.competitionDao().insert(Competition(name = name.trim(), format = format, logoUri = logoUri.trim().ifBlank { null })); name = "" } }, enabled = name.isNotBlank()) { Text("Criar competição") }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(competitions, key = { it.id }) { c -> Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(12.dp)) {
+                if (!c.logoUri.isNullOrBlank()) AsyncImage(model = c.logoUri, contentDescription = "Logo", modifier = Modifier.fillMaxWidth().height(88.dp), contentScale = ContentScale.Fit)
                 Text(c.name, style = MaterialTheme.typography.titleMedium)
                 Text("ID ${c.id} • ${c.format} • Vitória ${c.pointsWin} pts")
             } } }
