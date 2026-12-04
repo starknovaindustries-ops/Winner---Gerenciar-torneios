@@ -131,6 +131,12 @@ private fun HomeContent(
     var marketTeamId by remember { mutableStateOf<Long?>(null) }
     var marketType by remember { mutableStateOf("CONTRATO") }
     var marketFee by remember { mutableStateOf("0") }
+    var teamOveralls by remember { mutableStateOf<Map<Long, Int>>(emptyMap()) }
+    LaunchedEffect(teams, transfers) {
+        teamOveralls = teams.associate { team ->
+            team.id to (database.registrationDao().averageOverall(team.id)?.toInt()?.coerceIn(1, 99) ?: 60)
+        }
+    }
 
     Column(Modifier.fillMaxSize().background(WinnerBackground)) {
         Row(
@@ -191,7 +197,7 @@ private fun HomeContent(
                                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Icon(if (team.type == "Seleção") Icons.Default.Flag else Icons.Default.Shield, null, tint = WinnerYellow)
                                         Spacer(Modifier.width(12.dp))
-                                        Column { Text(team.name, color = Color.White, fontWeight = FontWeight.Medium); Text("${team.type} • ${team.country}", color = WinnerMuted, fontSize = 12.sp) }
+                                        Column { Text(team.name, color = Color.White, fontWeight = FontWeight.Medium); Text("${team.type} • ${team.country} • OVR ${teamOveralls[team.id] ?: 60}", color = WinnerMuted, fontSize = 12.sp) }
                                     }
                                 }
                             }
@@ -527,7 +533,7 @@ private fun CompetitionDetails(database: WinnerDatabase, competitionId: Long, on
             }
             3 -> {
                 Column(Modifier.fillMaxSize().padding(16.dp)) {
-                    if (season != null && matches.any { it.stage == "REGULAR" } && matches.all { it.kickoff == null }) {
+                    if (season != null && matches.any { it.kickoff == null }) {
                         Button(onClick = { scope.launch { MatchSimulationService.scheduleSeason(database, season.id, System.currentTimeMillis()) } }, colors = ButtonDefaults.buttonColors(containerColor = WinnerYellow, contentColor = Color.Black)) {
                             Text("GERAR CALENDÁRIO SIMULADO")
                         }
@@ -549,7 +555,7 @@ private fun CompetitionDetails(database: WinnerDatabase, competitionId: Long, on
                                         if (match.kickoff != null) {
                                             Text(java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale("pt", "BR")).format(java.util.Date(match.kickoff)), color = WinnerMuted, fontSize = 12.sp)
                                         }
-                                        if (match.status != "FINALIZADA" && match.stage == "REGULAR") {
+                                        if (match.status != "FINALIZADA") {
                                             TextButton(onClick = { scope.launch { MatchSimulationService.simulate(database, match.id) } }) {
                                                 Text("SIMULAR PARTIDA • OVR", color = WinnerYellow)
                                             }
