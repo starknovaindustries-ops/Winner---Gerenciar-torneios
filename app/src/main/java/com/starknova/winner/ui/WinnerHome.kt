@@ -202,6 +202,7 @@ private fun HomeContent(
                     Column(Modifier.fillMaxSize().padding(16.dp)) {
                         Text("Jogadores", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                         OutlinedButton(onClick = { showTransferMarket = true }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.SwapHoriz, null); Spacer(Modifier.width(8.dp)); Text("MERCADO DE TRANSFERÊNCIAS") }
+                        Text("${transfers.size} movimentações registradas no histórico", color = WinnerMuted, fontSize = 12.sp)
                         if (showPlayerForm) {
                             OutlinedTextField(playerName, { playerName = it }, label = { Text("Nome do jogador") }, modifier = Modifier.fillMaxWidth())
                             OutlinedTextField(playerPosition, { playerPosition = it }, label = { Text("Posição") }, modifier = Modifier.fillMaxWidth())
