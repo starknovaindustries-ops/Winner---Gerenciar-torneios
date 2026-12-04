@@ -308,7 +308,7 @@ private fun MatchesPanel(database: WinnerDatabase) {
         Button(onClick = {
             val id = seasonId
             if (id != null) scope.launch {
-                message = try { "Final criada. Registre o resultado das semifinais." .let { LeagueCompetitionService.generatePlayoffFinal(database, id); it } }
+                message = try { LeagueCompetitionService.generatePlayoffFinal(database, id); "Final criada com os vencedores das semifinais." }
                 catch (error: Exception) { error.message ?: "Erro ao gerar final." }
             }
         }, enabled = seasonId != null) { Text("Gerar final dos playoffs") }
