@@ -13,6 +13,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Divider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -285,32 +286,70 @@ private fun MatchesPanel(database: WinnerDatabase) {
     var round by remember { mutableStateOf("1") }
     var scoreHome by remember { mutableStateOf("") }
     var scoreAway by remember { mutableStateOf("") }
-    var matchId by remember { mutableStateOf<Long?>(null) }
+    var message by remember { mutableStateOf("") }
     val matches by if (seasonId == null) remember { mutableStateOf(emptyList<Match>()) } else database.matchDao().observeForSeason(seasonId!!).collectAsState(initial = emptyList())
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Partidas e resultados", style = MaterialTheme.typography.titleLarge)
-        seasons.forEach { s -> Button(onClick = { seasonId = s.id }) { Text(if (seasonId == s.id) "✓ ${s.name}" else s.name) } }
+        Text("Calendário, partidas e resultados", style = MaterialTheme.typography.titleLarge)
+        seasons.forEach { season -> Button(onClick = { seasonId = season.id; message = "" }) { Text(if (seasonId == season.id) "✓ ${season.name}" else season.name) } }
+        Button(onClick = {
+            val id = seasonId
+            if (id != null) scope.launch {
+                message = try { "Calendário gerado: ${LeagueCompetitionService.generateRegularFixtures(database, id)} partidas." }
+                catch (error: Exception) { error.message ?: "Erro ao gerar calendário." }
+            }
+        }, enabled = seasonId != null) { Text("Gerar calendário automático (18 rodadas)") }
+        Button(onClick = {
+            val id = seasonId
+            if (id != null) scope.launch {
+                message = try { "Semifinais geradas: ${LeagueCompetitionService.generatePlayoffSemifinals(database, id)} partidas." }
+                catch (error: Exception) { error.message ?: "Erro ao gerar playoffs." }
+            }
+        }, enabled = seasonId != null) { Text("Gerar semifinais dos playoffs") }
+        Button(onClick = {
+            val id = seasonId
+            if (id != null) scope.launch {
+                message = try { "Final criada. Registre o resultado das semifinais." .let { LeagueCompetitionService.generatePlayoffFinal(database, id); it } }
+                catch (error: Exception) { error.message ?: "Erro ao gerar final." }
+            }
+        }, enabled = seasonId != null) { Text("Gerar final dos playoffs") }
+        if (message.isNotBlank()) Text(message)
+        Divider()
+        Text("Criar partida manualmente")
         Text("Mandante")
         teams.forEach { t -> Button(onClick = { homeId = t.id }) { Text(if (homeId == t.id) "✓ ${t.name}" else t.name) } }
         Text("Visitante")
         teams.forEach { t -> Button(onClick = { awayId = t.id }) { Text(if (awayId == t.id) "✓ ${t.name}" else t.name) } }
         OutlinedTextField(round, { round = it.filter(Char::isDigit) }, label = { Text("Rodada") })
-        Button(onClick = { val s = seasonId; val h = homeId; val a = awayId; if (s != null && h != null && a != null && h != a) scope.launch { database.matchDao().insert(Match(seasonId = s, homeTeamId = h, awayTeamId = a, round = round.toIntOrNull() ?: 1)); homeId = null; awayId = null } }, enabled = seasonId != null && homeId != null && awayId != null && homeId != awayId) { Text("Criar partida") }
-        Text("Registrar resultado", style = MaterialTheme.typography.titleMedium)
-        matches.filter { it.status != "FINALIZADA" }.forEach { m ->
-            val home = teams.firstOrNull { it.id == m.homeTeamId }?.name ?: "Mandante"
-            val away = teams.firstOrNull { it.id == m.awayTeamId }?.name ?: "Visitante"
+        Button(onClick = { val id = seasonId; val h = homeId; val a = awayId; if (id != null && h != null && a != null && h != a) scope.launch { database.matchDao().insert(Match(seasonId = id, homeTeamId = h, awayTeamId = a, round = round.toIntOrNull() ?: 1)); homeId = null; awayId = null } }, enabled = seasonId != null && homeId != null && awayId != null && homeId != awayId) { Text("Criar partida") }
+        Text("Partidas da temporada", style = MaterialTheme.typography.titleMedium)
+        matches.forEach { match ->
+            val home = teams.firstOrNull { it.id == match.homeTeamId }?.name ?: "Mandante"
+            val away = teams.firstOrNull { it.id == match.awayTeamId }?.name ?: "Visitante"
+            val stageLabel = when (match.stage) {
+                LeagueCompetitionService.SEMIFINAL -> "Semifinal"
+                LeagueCompetitionService.FINAL -> "Final"
+                else -> "Rodada ${match.round}"
+            }
             Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("$home x $away • Rodada ${m.round}")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(scoreHome, { scoreHome = it.filter(Char::isDigit) }, label = { Text("Casa") }, modifier = Modifier.weight(1f))
-                    OutlinedTextField(scoreAway, { scoreAway = it.filter(Char::isDigit) }, label = { Text("Fora") }, modifier = Modifier.weight(1f))
+                Text("$stageLabel • $home x $away", style = MaterialTheme.typography.titleMedium)
+                if (match.status == "FINALIZADA") {
+                    Text("${match.homeScore} x ${match.awayScore} • Finalizada")
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(scoreHome, { scoreHome = it.filter(Char::isDigit) }, label = { Text("Casa") }, modifier = Modifier.weight(1f))
+                        OutlinedTextField(scoreAway, { scoreAway = it.filter(Char::isDigit) }, label = { Text("Fora") }, modifier = Modifier.weight(1f))
+                    }
+                    Button(onClick = {
+                        val h = scoreHome.toIntOrNull()
+                        val a = scoreAway.toIntOrNull()
+                        if (h != null && a != null) scope.launch {
+                            database.matchDao().recordResult(match.id, h, a)
+                            scoreHome = ""
+                            scoreAway = ""
+                        }
+                    }, enabled = scoreHome.toIntOrNull() != null && scoreAway.toIntOrNull() != null) { Text("Salvar placar") }
                 }
-                Button(onClick = { val h = scoreHome.toIntOrNull(); val a = scoreAway.toIntOrNull(); if (h != null && a != null) scope.launch { database.matchDao().recordResult(m.id, h, a); scoreHome = ""; scoreAway = "" } }, enabled = scoreHome.toIntOrNull() != null && scoreAway.toIntOrNull() != null) { Text("Salvar placar") }
             } }
-        }
-        matches.filter { it.status == "FINALIZADA" }.forEach { m ->
-            Text("${teams.firstOrNull { it.id == m.homeTeamId }?.name ?: "Casa"} ${m.homeScore} x ${m.awayScore} ${teams.firstOrNull { it.id == m.awayTeamId }?.name ?: "Fora"}")
         }
     }
 }
