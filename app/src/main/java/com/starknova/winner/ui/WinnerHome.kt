@@ -219,7 +219,7 @@ private fun HomeContent(
 @Composable
 private fun MainTab(icon: androidx.compose.ui.graphics.vector.ImageVector, selected: Boolean, label: String, onClick: () -> Unit) {
     Column(
-        Modifier.weight(1f).fillMaxHeight().clickable(onClick = onClick),
+        Modifier.fillMaxWidth(0.25f).fillMaxHeight().clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -280,7 +280,7 @@ private fun CompetitionWizard(
     var loss by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().background(WinnerBackground)) {
         Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = if (step == 0) onBack else { { step-- } }) { Icon(Icons.Default.ArrowBack, null, tint = Color.White) }
+            IconButton(onClick = { if (step == 0) onBack() else step = (step - 1).coerceAtLeast(0) }) { Icon(Icons.Default.ArrowBack, null, tint = Color.White) }
             Text("Criar torneio", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
             Text("${step + 1}/4", color = WinnerYellow, modifier = Modifier.padding(end = 12.dp))
         }
