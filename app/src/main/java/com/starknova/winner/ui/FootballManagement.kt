@@ -26,7 +26,7 @@ import com.starknova.winner.domain.StandingsCalculator
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 
-private val sections = listOf("Equipes", "Jogadores", "Transferências", "Competições", "Temporadas", "Partidas", "Tabela")
+private val sections = listOf("Federações", "Equipes", "Jogadores", "Transferências", "Competições", "Temporadas", "Partidas", "Tabela")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,12 +40,13 @@ fun FootballManagement(database: WinnerDatabase) {
                 }
             }
             when (selected) {
-                0 -> TeamsPanel(database)
-                1 -> PlayersPanel(database)
-                2 -> TransfersPanel(database)
-                3 -> CompetitionsPanel(database)
-                4 -> SeasonsPanel(database)
-                5 -> MatchesPanel(database)
+                0 -> FederationsPanel(database)
+                1 -> TeamsPanel(database)
+                2 -> PlayersPanel(database)
+                3 -> TransfersPanel(database)
+                4 -> CompetitionsPanel(database)
+                5 -> SeasonsPanel(database)
+                6 -> MatchesPanel(database)
                 else -> StandingsPanel(database)
             }
         }
@@ -59,14 +60,16 @@ private fun TeamsPanel(database: WinnerDatabase) {
     var name by remember { mutableStateOf("") }
     var country by remember { mutableStateOf("") }
     var type by remember { mutableStateOf("Clube") }
+    var logoUri by remember { mutableStateOf("") }
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Clubes e seleções", style = MaterialTheme.typography.titleLarge)
         OutlinedTextField(name, { name = it }, label = { Text("Nome") }, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(country, { country = it }, label = { Text("País") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(logoUri, { logoUri = it }, label = { Text("URL/URI do escudo") }, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { type = "Clube" }) { Text(if (type == "Clube") "✓ Clube" else "Clube") }
             Button(onClick = { type = "Seleção" }) { Text(if (type == "Seleção") "✓ Seleção" else "Seleção") }
-            Button(onClick = { if (name.isNotBlank()) scope.launch { database.teamDao().insert(Team(name = name.trim(), type = type, country = country.trim())); name = ""; country = "" } }, enabled = name.isNotBlank()) { Text("Adicionar") }
+            Button(onClick = { if (name.isNotBlank()) scope.launch { database.teamDao().insert(Team(name = name.trim(), type = type, country = country.trim(), logoUri = logoUri.trim().ifBlank { null })); name = ""; country = ""; logoUri = "" } }, enabled = name.isNotBlank()) { Text("Adicionar") }
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(teams, key = { it.id }) { team ->
@@ -152,14 +155,16 @@ private fun CompetitionsPanel(database: WinnerDatabase) {
     val scope = rememberCoroutineScope()
     var name by remember { mutableStateOf("") }
     var format by remember { mutableStateOf("LIGA") }
+    var logoUri by remember { mutableStateOf("") }
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Cadastro de competições", style = MaterialTheme.typography.titleLarge)
         OutlinedTextField(name, { name = it }, label = { Text("Nome da competição") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(logoUri, { logoUri = it }, label = { Text("URL/URI do logo") }, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { format = "LIGA" }) { Text(if (format == "LIGA") "✓ Liga" else "Liga") }
             Button(onClick = { format = "COPA" }) { Text(if (format == "COPA") "✓ Copa" else "Copa") }
         }
-        Button(onClick = { scope.launch { database.competitionDao().insert(Competition(name = name.trim(), format = format)); name = "" } }, enabled = name.isNotBlank()) { Text("Criar competição") }
+        Button(onClick = { scope.launch { database.competitionDao().insert(Competition(name = name.trim(), format = format, logoUri = logoUri.trim().ifBlank { null })); name = "" } }, enabled = name.isNotBlank()) { Text("Criar competição") }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(competitions, key = { it.id }) { c -> Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(12.dp)) {
                 Text(c.name, style = MaterialTheme.typography.titleMedium)
