@@ -57,7 +57,7 @@ interface CompetitionEntryDao {
 interface MatchDao {
     @Query("SELECT * FROM matches WHERE seasonId = :seasonId ORDER BY round, kickoff") fun observeForSeason(seasonId: Long): Flow<List<Match>>
     @Query("SELECT * FROM matches WHERE seasonId = :seasonId AND status = 'FINALIZADA'") suspend fun completedForSeason(seasonId: Long): List<Match>
-    @Query("SELECT * FROM matches WHERE seasonId = :seasonId AND stage = :stage") suspend fun getByStage(seasonId: Long, stage: String): List<Match>
+    @Query("SELECT * FROM matches WHERE id = :matchId LIMIT 1") suspend fun getById(matchId: Long): Match?\n    @Query("SELECT * FROM matches WHERE seasonId = :seasonId AND stage = :stage") suspend fun getByStage(seasonId: Long, stage: String): List<Match>
     @Query("SELECT * FROM matches WHERE seasonId = :seasonId AND stage = 'REGULAR'") suspend fun regularForSeason(seasonId: Long): List<Match>
     @Insert suspend fun insert(match: Match): Long
     @Insert suspend fun insertAll(matches: List<Match>): List<Long>
