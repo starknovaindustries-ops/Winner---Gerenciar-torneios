@@ -89,6 +89,32 @@ class NationalTeamSelectionEngineTest {
     }
 
     @Test
+    fun womensSelectionRejectsPlayersFromAnotherGenderCategory() {
+        val male = candidate(1, "GK", 90)
+        val female = SelectionCandidate(
+            playerId = 2,
+            name = "Player 2",
+            position = "GK",
+            overall = 88,
+            birthDateEpochMillis = millis("2000-01-01"),
+            nationalities = listOf(NationalEligibility("BRA", "CONFIRMED")),
+            gender = "F"
+        )
+        val result = NationalTeamSelectionEngine.recommend(
+            listOf(male, female),
+            NationalTeamSelectionRules(
+                countryCode = "BRA",
+                referenceDateEpochMillis = millis("2026-01-01"),
+                rosterLimit = 2,
+                goalkeeperLimit = 1,
+                requiredGender = "F"
+            )
+        )
+        assertEquals(listOf(2L), result.selectedPlayerIds)
+        assertEquals("GENDER_MISMATCH_OR_MISSING", result.excludedReasons[1L])
+    }
+
+    @Test
     fun callupStateMachineRejectsImpossibleTransitions() {
         assertTrue(NationalTeamCallupPolicy.canTransition("CALLED_UP", "ACCEPTED"))
         assertFalse(NationalTeamCallupPolicy.canTransition("DECLINED", "ACCEPTED"))
