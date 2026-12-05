@@ -1,7 +1,7 @@
 # WINNER — Mercado de Transferências Avançado
 **Documento vivo de arquitetura e requisitos**  
-**Versão:** 0.1 — planejamento inicial  
-**Status:** Em definição — não representa implementação concluída.
+**Versão:** 0.2 — fundação de domínio iniciada  
+**Status:** Em desenvolvimento — modelos de domínio e máquina de estados adicionados em branch de trabalho; persistência Room ainda não implementada.
 
 ## 1. Objetivo
 
@@ -244,3 +244,16 @@ O sistema deve distinguir orçamento de transferências, caixa disponível e fol
 ## 17. Limites desta versão do documento
 
 Este documento define visão, módulos e requisitos iniciais. Não afirma que essas entidades ou funcionalidades já estejam implementadas. Antes de alterar o banco, revisar o código Room atual, preservar compatibilidade e aprovar os campos definitivos. A interface permanece fora do escopo até o usuário fornecer e aprovar seu mapa.
+
+
+## 18. Implementação iniciada — versão 0.2
+
+Branch: `feature/advanced-transfer-market-foundation`.
+
+Arquivos adicionados:
+- `domain/transfer/TransferMarketModels.kt`: tipos de movimentação, status, moeda em unidades menores, parcelas, bônus, termos financeiros, proposta e termos contratuais com validações básicas.
+- `domain/transfer/TransferNegotiationPolicy.kt`: máquina de estados explícita, com transições permitidas e estados terminais.
+- `test/.../TransferNegotiationPolicyTest.kt`: testes unitários da máquina de estados, parcelas, jogador livre e validade contratual.
+- Dependência JUnit 4 adicionada para executar os testes locais.
+
+**Limites da entrega:** ainda não há tabelas Room, DAOs, migração, tela ou integração com o fluxo de transferências existente. A próxima etapa é revisar as regras de empréstimo e o modelo de contrato, depois desenhar a persistência sem duplicar o vínculo atual em `PlayerRegistration`. A compilação/testes devem ser confirmados pelo workflow do GitHub antes de considerar esta etapa validada.
