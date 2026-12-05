@@ -10,8 +10,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [Team::class, Player::class, PlayerRegistration::class, PlayerTransfer::class,
         Competition::class, Season::class, CompetitionEntry::class, Match::class, Federation::class, LeagueDivision::class,
-        PlayerContract::class, TransferOffer::class, TransferOfferRevision::class, LoanAgreement::class],
-    version = 8,
+        PlayerContract::class, TransferOffer::class, TransferOfferRevision::class, LoanAgreement::class,
+        NationalTeam::class, PlayerNationality::class, NationalTeamCampaign::class, NationalTeamCallup::class,
+        NationalTeamCallupEvent::class, PlayerAvailability::class, NationalTeamStaff::class,
+        NationalTeamFixture::class, NationalTeamAppearance::class],
+    version = 9,
     exportSchema = false
 )
 abstract class WinnerDatabase : RoomDatabase() {
@@ -20,6 +23,7 @@ abstract class WinnerDatabase : RoomDatabase() {
     abstract fun registrationDao(): RegistrationDao
     abstract fun transferDao(): TransferDao
     abstract fun transferMarketDao(): TransferMarketDao
+    abstract fun nationalTeamDao(): NationalTeamDao
     abstract fun competitionDao(): CompetitionDao
     abstract fun seasonDao(): SeasonDao
     abstract fun competitionEntryDao(): CompetitionEntryDao
@@ -110,6 +114,34 @@ abstract class WinnerDatabase : RoomDatabase() {
             }
         }
 
+        internal val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE players ADD COLUMN birthDateEpochMillis INTEGER")
+                db.execSQL("ALTER TABLE players ADD COLUMN gender TEXT")
+                db.execSQL("CREATE TABLE IF NOT EXISTS national_teams (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, countryCode TEXT NOT NULL, teamCategory TEXT NOT NULL, confederationCode TEXT NOT NULL, logoUri TEXT, headCoachName TEXT, associationName TEXT, isPlayable INTEGER NOT NULL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_national_teams_countryCode_teamCategory ON national_teams(countryCode, teamCategory)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS player_nationalities (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, playerId INTEGER NOT NULL, countryCode TEXT NOT NULL, eligibilityStatus TEXT NOT NULL, eligibilityBasis TEXT NOT NULL, sportingSwitchStatus TEXT NOT NULL, acquiredAtEpochMillis INTEGER, isPrimary INTEGER NOT NULL, sourceNote TEXT NOT NULL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_player_nationalities_playerId_countryCode ON player_nationalities(playerId, countryCode)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_player_nationalities_countryCode ON player_nationalities(countryCode)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS national_team_campaigns (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, nationalTeamId INTEGER NOT NULL, name TEXT NOT NULL, squadLevel TEXT NOT NULL, campaignType TEXT NOT NULL, competitionId INTEGER, seasonId INTEGER, windowStartEpochMillis INTEGER, windowEndEpochMillis INTEGER, selectionDeadlineEpochMillis INTEGER, rosterLimit INTEGER NOT NULL, goalkeeperLimit INTEGER NOT NULL, status TEXT NOT NULL, createdAtEpochMillis INTEGER NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_national_team_campaigns_nationalTeamId ON national_team_campaigns(nationalTeamId)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS national_team_callups (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, campaignId INTEGER NOT NULL, playerId INTEGER NOT NULL, status TEXT NOT NULL, squadStage TEXT NOT NULL, shirtNumber INTEGER, squadRole TEXT NOT NULL, calledAtEpochMillis INTEGER NOT NULL, decisionAtEpochMillis INTEGER, replacedByCallupId INTEGER)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_national_team_callups_campaignId_playerId ON national_team_callups(campaignId, playerId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_national_team_callups_playerId ON national_team_callups(playerId)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS national_team_callup_events (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, callupId INTEGER NOT NULL, eventType TEXT NOT NULL, previousStatus TEXT, newStatus TEXT NOT NULL, reason TEXT NOT NULL, actor TEXT NOT NULL, occurredAtEpochMillis INTEGER NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_national_team_callup_events_callupId ON national_team_callup_events(callupId)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS player_availability (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, playerId INTEGER NOT NULL, availabilityType TEXT NOT NULL, startEpochMillis INTEGER NOT NULL, endEpochMillis INTEGER, note TEXT NOT NULL, source TEXT NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_player_availability_playerId ON player_availability(playerId)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS national_team_staff (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, nationalTeamId INTEGER NOT NULL, staffName TEXT NOT NULL, role TEXT NOT NULL, startEpochMillis INTEGER NOT NULL, endEpochMillis INTEGER, isActive INTEGER NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_national_team_staff_nationalTeamId ON national_team_staff(nationalTeamId)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS national_team_fixtures (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, campaignId INTEGER NOT NULL, nationalTeamId INTEGER NOT NULL, opponentCountryCode TEXT, opponentName TEXT NOT NULL, kickoffEpochMillis INTEGER NOT NULL, venue TEXT, isHome INTEGER NOT NULL, fixtureType TEXT NOT NULL, status TEXT NOT NULL, goalsFor INTEGER, goalsAgainst INTEGER)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_national_team_fixtures_campaignId ON national_team_fixtures(campaignId)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS national_team_appearances (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, fixtureId INTEGER NOT NULL, playerId INTEGER NOT NULL, started INTEGER NOT NULL, minutesPlayed INTEGER NOT NULL, goals INTEGER NOT NULL, assists INTEGER NOT NULL, yellowCards INTEGER NOT NULL, redCard INTEGER NOT NULL, rating REAL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_national_team_appearances_fixtureId_playerId ON national_team_appearances(fixtureId, playerId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_national_team_appearances_playerId ON national_team_appearances(playerId)")
+            }
+        }
+
         private val DEFAULT_DATA_CALLBACK = object : RoomDatabase.Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
@@ -127,7 +159,7 @@ abstract class WinnerDatabase : RoomDatabase() {
         fun getInstance(context: Context): WinnerDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(context.applicationContext, WinnerDatabase::class.java, "winner_database")
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
             }
     }
 }
