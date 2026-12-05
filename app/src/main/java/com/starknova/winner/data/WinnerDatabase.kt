@@ -13,8 +13,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         PlayerContract::class, TransferOffer::class, TransferOfferRevision::class, LoanAgreement::class,
         NationalTeam::class, PlayerNationality::class, NationalTeamCampaign::class, NationalTeamCallup::class,
         NationalTeamCallupEvent::class, PlayerAvailability::class, NationalTeamStaff::class,
-        NationalTeamFixture::class, NationalTeamAppearance::class],
-    version = 9,
+        NationalTeamFixture::class, NationalTeamAppearance::class, CalendarEvent::class],
+    version = 10,
     exportSchema = false
 )
 abstract class WinnerDatabase : RoomDatabase() {
@@ -24,6 +24,7 @@ abstract class WinnerDatabase : RoomDatabase() {
     abstract fun transferDao(): TransferDao
     abstract fun transferMarketDao(): TransferMarketDao
     abstract fun nationalTeamDao(): NationalTeamDao
+    abstract fun calendarEventDao(): CalendarEventDao
     abstract fun competitionDao(): CompetitionDao
     abstract fun seasonDao(): SeasonDao
     abstract fun competitionEntryDao(): CompetitionEntryDao
@@ -142,6 +143,19 @@ abstract class WinnerDatabase : RoomDatabase() {
             }
         }
 
+        internal val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS calendar_events (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, sourceType TEXT NOT NULL, sourceId INTEGER NOT NULL, eventType TEXT NOT NULL, title TEXT NOT NULL, startEpochMillis INTEGER NOT NULL, endEpochMillis INTEGER, timeZoneId TEXT, venue TEXT, status TEXT NOT NULL, competitionId INTEGER, seasonId INTEGER, campaignId INTEGER, clubHomeTeamId INTEGER, clubAwayTeamId INTEGER, nationalTeamId INTEGER)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_calendar_events_sourceType_sourceId ON calendar_events(sourceType, sourceId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_calendar_events_startEpochMillis ON calendar_events(startEpochMillis)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_calendar_events_eventType ON calendar_events(eventType)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_calendar_events_competitionId ON calendar_events(competitionId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_calendar_events_nationalTeamId ON calendar_events(nationalTeamId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_calendar_events_clubHomeTeamId ON calendar_events(clubHomeTeamId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_calendar_events_clubAwayTeamId ON calendar_events(clubAwayTeamId)")
+            }
+        }
+
         private val DEFAULT_DATA_CALLBACK = object : RoomDatabase.Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
@@ -159,7 +173,7 @@ abstract class WinnerDatabase : RoomDatabase() {
         fun getInstance(context: Context): WinnerDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(context.applicationContext, WinnerDatabase::class.java, "winner_database")
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
             }
     }
 }
