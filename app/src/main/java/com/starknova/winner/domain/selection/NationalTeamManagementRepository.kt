@@ -179,8 +179,6 @@ class NationalTeamManagementRepository(private val database: WinnerDatabase) {
         }
         check(dao.updateCampaignStatus(campaignId, "FINAL_SQUAD") == 1)
     }
-}
-
 
     suspend fun replaceFinalCallup(
         campaignId: Long,
@@ -261,3 +259,4 @@ class NationalTeamManagementRepository(private val database: WinnerDatabase) {
             )
         )
     }
+}
