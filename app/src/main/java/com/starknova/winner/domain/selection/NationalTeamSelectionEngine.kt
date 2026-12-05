@@ -51,6 +51,7 @@ data class NationalTeamSelectionRules(
 
 data class SelectionRecommendation(
     val selectedPlayerIds: List<Long>,
+    val reservePlayerIds: List<Long>,
     val excludedReasons: Map<Long, String>,
     val unfilledGoalkeeperSlots: Int,
     val unfilledPositionSlots: Map<String, Int>
@@ -102,6 +103,7 @@ object NationalTeamSelectionEngine {
 
         return SelectionRecommendation(
             selectedPlayerIds = selected.toList(),
+            reservePlayerIds = eligible.map { it.playerId }.filter { it !in selected },
             excludedReasons = excluded,
             unfilledGoalkeeperSlots = missingGoalkeepers,
             unfilledPositionSlots = missingPositions
