@@ -257,3 +257,13 @@ Arquivos adicionados:
 - Dependência JUnit 4 adicionada para executar os testes locais.
 
 **Limites da entrega:** ainda não há tabelas Room, DAOs, migração, tela ou integração com o fluxo de transferências existente. A próxima etapa é revisar as regras de empréstimo e o modelo de contrato, depois desenhar a persistência sem duplicar o vínculo atual em `PlayerRegistration`. A compilação/testes devem ser confirmados pelo workflow do GitHub antes de considerar esta etapa validada.
+
+
+### Complemento da implementação 0.2
+
+Também foram adicionados:
+- `LoanAgreementTerms.kt`: datas do empréstimo, divisão salarial entre os clubes, taxa e opção/obrigação de compra condicionada.
+- `TransferWindowPolicy.kt`: validação determinística da janela usando instantes epoch em milissegundos e intervalo inclusivo.
+- `TransferMarketRulesTest.kt`: testes das regras de empréstimo e janela.
+
+O workflow `android-build.yml` foi ampliado para executar `gradle :app:testDebugUnitTest :app:assembleDebug`. O resultado ainda precisa ser observado no GitHub Actions.
