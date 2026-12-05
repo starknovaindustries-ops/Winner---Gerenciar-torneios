@@ -89,6 +89,24 @@ class NationalTeamSelectionEngineTest {
     }
 
     @Test
+    fun eligibleAlternatesAreReturnedAsLimitedReserveList() {
+        val pool = (1L..8L).map { candidate(it, if (it == 1L) "GK" else "DEF", 90 - it.toInt()) }
+        val result = NationalTeamSelectionEngine.recommend(
+            pool,
+            NationalTeamSelectionRules(
+                countryCode = "BRA",
+                referenceDateEpochMillis = millis("2026-01-01"),
+                rosterLimit = 3,
+                goalkeeperLimit = 1,
+                reserveLimit = 2
+            )
+        )
+        assertEquals(3, result.selectedPlayerIds.size)
+        assertEquals(2, result.reservePlayerIds.size)
+        assertTrue(result.selectedPlayerIds.intersect(result.reservePlayerIds.toSet()).isEmpty())
+    }
+
+    @Test
     fun womensSelectionRejectsPlayersFromAnotherGenderCategory() {
         val male = candidate(1, "GK", 90)
         val female = SelectionCandidate(
