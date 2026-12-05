@@ -4,11 +4,12 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "national_teams", indices = [Index(value = ["countryCode"], unique = true)])
+@Entity(tableName = "national_teams", indices = [Index(value = ["countryCode", "teamCategory"], unique = true)])
 data class NationalTeam(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val countryCode: String,
+    val teamCategory: String = "MEN",
     val confederationCode: String,
     val logoUri: String? = null,
     val headCoachName: String? = null,
