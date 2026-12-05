@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.starknova.winner.domain.transfer.TransferMarketRepository
+import com.starknova.winner.domain.selection.NationalTeamManagementRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -110,7 +111,8 @@ class FootballInternationalLifecycleIntegrationTest {
         )
 
         // 4. Link a national-team campaign to the competition and call up the transferred player.
-        val campaignId = database.nationalTeamDao().insertCampaign(
+        val nationalManagement = NationalTeamManagementRepository(database)
+        val campaignId = nationalManagement.createCampaign(
             NationalTeamCampaign(
                 nationalTeamId = brazilId,
                 name = "Copa Integração 2027",
@@ -123,11 +125,14 @@ class FootballInternationalLifecycleIntegrationTest {
             NationalTeamCallup(
                 campaignId = campaignId,
                 playerId = 100,
-                status = "ACCEPTED",
-                squadStage = "FINAL",
+                status = "SHORTLISTED",
+                squadStage = "LONG_LIST",
                 calledAtEpochMillis = 600
             )
         )
+        nationalManagement.transitionCallup(campaignId, 100, "PRE_SELECTED", "Pré-selecionado", 610)
+        nationalManagement.transitionCallup(campaignId, 100, "CALLED_UP", "Convocação oficial", 620)
+        nationalManagement.transitionCallup(campaignId, 100, "ACCEPTED", "Convocação aceita", 630)
 
         // 5. Save both fixtures through calendar-aware repositories at overlapping times.
         val nationalFixtureRepository = NationalTeamFixtureRepository(database)
