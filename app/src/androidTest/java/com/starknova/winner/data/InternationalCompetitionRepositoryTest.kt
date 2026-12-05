@@ -40,4 +40,41 @@ class InternationalCompetitionRepositoryTest {
         assertEquals(24, repository.observeMatches(competitionId).first().size)
         assertEquals(8, database.internationalCompetitionDao().getEntries(competitionId).size)
     }
+    @Test fun careerStatsCountAppearancesButNotCallups() = runBlocking {
+        val playerId = database.playerDao().insert(Player(name = "Atleta Teste"))
+        val teamId = database.nationalTeamDao().insertNationalTeam(
+            NationalTeam(name = "Brasil", countryCode = "BRA", confederationCode = "CONMEBOL")
+        )
+        val campaignId = database.nationalTeamDao().insertCampaign(
+            NationalTeamCampaign(
+                nationalTeamId = teamId, name = "Eliminatórias", campaignType = "QUALIFIERS",
+                createdAtEpochMillis = 1
+            )
+        )
+        val fixtureId = database.nationalTeamDao().insertFixture(
+            NationalTeamFixture(
+                campaignId = campaignId, nationalTeamId = teamId, opponentName = "Argentina",
+                kickoffEpochMillis = 10, isHome = true, fixtureType = "COMPETITIVE"
+            )
+        )
+        database.nationalTeamDao().insertCallup(
+            NationalTeamCallup(campaignId = campaignId, playerId = playerId, calledAtEpochMillis = 1)
+        )
+        database.nationalTeamDao().insertAppearance(
+            NationalTeamAppearance(
+                fixtureId = fixtureId, playerId = playerId, started = true,
+                minutesPlayed = 90, goals = 2, assists = 1, yellowCards = 1
+            )
+        )
+
+        val stats = InternationalCareerStatsRepository(database)
+            .observeCareerByNationalTeam(playerId).first().single()
+        assertEquals(teamId, stats.nationalTeamId)
+        assertEquals(1L, stats.appearances)
+        assertEquals(1L, stats.starts)
+        assertEquals(90L, stats.minutesPlayed)
+        assertEquals(2L, stats.goals)
+        assertEquals(1L, stats.assists)
+    }
+
 }
