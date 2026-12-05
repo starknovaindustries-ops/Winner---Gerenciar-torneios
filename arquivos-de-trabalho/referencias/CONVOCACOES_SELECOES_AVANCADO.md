@@ -45,6 +45,7 @@ O motor só recomenda atleta com elegibilidade `CONFIRMED` e troca `NOT_REQUIRED
 3. Convocação oficial.
 4. Aceite ou recusa do atleta.
 5. Controle de lesão, suspensão e disponibilidade.
+6. Substituição de convocado por atleta elegível da lista de reservas, com evento histórico e atualização transacional.
 6. Dispensa e substituição, com histórico.
 7. Lista final e bloqueio da campanha.
 8. Registro de presença e estatísticas por partida.
@@ -60,7 +61,7 @@ Estados iniciais de atleta: `SHORTLISTED`, `PRE_SELECTED`, `CALLED_UP`, `ACCEPTE
 - Indisponibilidade ativa.
 - Data de nascimento e idade na data de referência para categorias com limite.
 - OVR mínimo configurável.
-- Limite total do elenco e limite de goleiros.
+- Limite total do elenco, limite de goleiros e banco de reservas configurável.
 - Quantidade mínima por grupo posicional.
 
 A ordenação atual é determinística por OVR, nome e ID. Isso é uma primeira base técnica; potencial, forma, minutos recentes, entrosamento tático, pé dominante, características e desempenho serão adicionados quando existirem dados confiáveis no modelo do jogador. O sistema informa vagas posicionais não preenchidas em vez de inventar atletas.
@@ -87,7 +88,7 @@ Ainda não implementados:
 - Regras FIFA completas e automatizadas para mudança de associação.
 - Scout com observações e relatórios.
 - Forma e desempenho recente, potencial, moral e fadiga.
-- Substituição automática por lesão/recusa.
+- Substituição automática por lesão/recusa; a substituição manual a partir da lista de reservas já tem serviço transacional.
 - Sincronização efetiva com o motor de calendário e sistema de competições.
 - Estatísticas de carreira internacional calculadas a partir das aparições.
 - Interface e importação de seleções/jogadores.
