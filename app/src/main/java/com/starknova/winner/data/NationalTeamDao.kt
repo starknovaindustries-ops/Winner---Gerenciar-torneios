@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -32,6 +33,9 @@ interface NationalTeamDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertFixture(fixture: NationalTeamFixture): Long
 
+    @Update
+    suspend fun updateFixture(fixture: NationalTeamFixture): Int
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertAppearance(appearance: NationalTeamAppearance): Long
 
@@ -46,6 +50,12 @@ interface NationalTeamDao {
 
     @Query("SELECT * FROM national_team_fixtures")
     suspend fun getAllFixtures(): List<NationalTeamFixture>
+
+    @Query("SELECT * FROM national_team_fixtures WHERE id = :fixtureId LIMIT 1")
+    suspend fun getFixture(fixtureId: Long): NationalTeamFixture?
+
+    @Query("SELECT * FROM national_team_callups")
+    suspend fun getAllCallups(): List<NationalTeamCallup>
 
     @Query("SELECT * FROM national_teams WHERE id = :teamId LIMIT 1")
     suspend fun getNationalTeam(teamId: Long): NationalTeam?
