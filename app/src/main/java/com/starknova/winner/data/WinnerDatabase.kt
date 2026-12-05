@@ -9,8 +9,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Team::class, Player::class, PlayerRegistration::class, PlayerTransfer::class,
-        Competition::class, Season::class, CompetitionEntry::class, Match::class, Federation::class, LeagueDivision::class],
-    version = 7,
+        Competition::class, Season::class, CompetitionEntry::class, Match::class, Federation::class, LeagueDivision::class,
+        PlayerContract::class, TransferOffer::class, TransferOfferRevision::class, LoanAgreement::class],
+    version = 8,
     exportSchema = false
 )
 abstract class WinnerDatabase : RoomDatabase() {
@@ -18,6 +19,7 @@ abstract class WinnerDatabase : RoomDatabase() {
     abstract fun playerDao(): PlayerDao
     abstract fun registrationDao(): RegistrationDao
     abstract fun transferDao(): TransferDao
+    abstract fun transferMarketDao(): TransferMarketDao
     abstract fun competitionDao(): CompetitionDao
     abstract fun seasonDao(): SeasonDao
     abstract fun competitionEntryDao(): CompetitionEntryDao
@@ -88,6 +90,26 @@ abstract class WinnerDatabase : RoomDatabase() {
             }
         }
 
+        internal val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE player_transfers ADD COLUMN transferOfferId INTEGER")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_player_transfers_transferOfferId ON player_transfers(transferOfferId)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS player_contracts (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, playerId INTEGER NOT NULL, teamId INTEGER NOT NULL, startDate INTEGER NOT NULL, endDate INTEGER NOT NULL, salaryAmountMinor INTEGER NOT NULL, currencyCode TEXT NOT NULL, salaryPeriod TEXT NOT NULL, signingBonusMinor INTEGER NOT NULL, agentCommissionBasisPoints INTEGER NOT NULL, releaseClauseAmountMinor INTEGER, status TEXT NOT NULL, createdAt INTEGER NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_player_contracts_playerId ON player_contracts(playerId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_player_contracts_teamId ON player_contracts(teamId)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS transfer_offers (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, playerId INTEGER NOT NULL, fromTeamId INTEGER, toTeamId INTEGER NOT NULL, transferType TEXT NOT NULL, feeAmountMinor INTEGER NOT NULL, currencyCode TEXT NOT NULL, status TEXT NOT NULL, createdAt INTEGER NOT NULL, updatedAt INTEGER NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_transfer_offers_playerId ON transfer_offers(playerId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_transfer_offers_fromTeamId ON transfer_offers(fromTeamId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_transfer_offers_toTeamId ON transfer_offers(toTeamId)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS transfer_offer_revisions (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, offerId INTEGER NOT NULL, revisionNumber INTEGER NOT NULL, actorTeamId INTEGER, feeAmountMinor INTEGER NOT NULL, currencyCode TEXT NOT NULL, status TEXT NOT NULL, message TEXT NOT NULL, createdAt INTEGER NOT NULL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_transfer_offer_revisions_offerId_revisionNumber ON transfer_offer_revisions(offerId, revisionNumber)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_transfer_offer_revisions_offerId ON transfer_offer_revisions(offerId)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS loan_agreements (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, offerId INTEGER NOT NULL, playerId INTEGER NOT NULL, parentClubId INTEGER NOT NULL, borrowingClubId INTEGER NOT NULL, loanStartDate INTEGER NOT NULL, loanEndDate INTEGER NOT NULL, loanFeeAmountMinor INTEGER NOT NULL, currencyCode TEXT NOT NULL, parentClubWageShareBasisPoints INTEGER NOT NULL, borrowingClubWageShareBasisPoints INTEGER NOT NULL, purchaseClauseType TEXT NOT NULL, purchaseFeeAmountMinor INTEGER, purchaseConditionKey TEXT, status TEXT NOT NULL, createdAt INTEGER NOT NULL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_loan_agreements_offerId ON loan_agreements(offerId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_loan_agreements_playerId ON loan_agreements(playerId)")
+            }
+        }
+
         private val DEFAULT_DATA_CALLBACK = object : RoomDatabase.Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
@@ -105,7 +127,7 @@ abstract class WinnerDatabase : RoomDatabase() {
         fun getInstance(context: Context): WinnerDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(context.applicationContext, WinnerDatabase::class.java, "winner_database")
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
             }
     }
 }
