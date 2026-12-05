@@ -40,6 +40,18 @@ class InternationalCompetitionRepository(private val database: WinnerDatabase) {
     fun observeMatches(competitionId: Long): Flow<List<InternationalCompetitionMatch>> =
         database.internationalCompetitionDao().observeMatches(competitionId)
 
+    suspend fun generateQualifyingStage(competitionId: Long, pools: Map<String, List<Long>>): Int =
+        database.withTransaction {
+            val competition = requireNotNull(database.internationalCompetitionDao().getCompetition(competitionId)) {
+                "Competição internacional não encontrada."
+            }
+            val plans = InternationalCompetitionEngine.generateQualifyingStage(
+                pools, competition.doubleRoundGroupStage
+            )
+            persistStage(competitionId, "QUALIFYING", plans)
+            plans.size
+        }
+
     suspend fun generateGroupStage(competitionId: Long): Int = database.withTransaction {
         val competition = requireNotNull(database.internationalCompetitionDao().getCompetition(competitionId)) {
             "Competição internacional não encontrada."
