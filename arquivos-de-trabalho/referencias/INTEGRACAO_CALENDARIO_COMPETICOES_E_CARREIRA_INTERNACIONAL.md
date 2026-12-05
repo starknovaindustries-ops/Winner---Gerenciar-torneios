@@ -7,6 +7,8 @@
 
 ## 1. Objetivo
 
+A implementação inicial do índice está no PR #3; a interface permanece intencionalmente fora desta entrega.
+
 Conectar o módulo de seleções ao restante do WINNER sem criar um calendário paralelo, sem duplicar partidas e sem misturar estatísticas de clubes com estatísticas internacionais.
 
 A integração será feita em três camadas:
