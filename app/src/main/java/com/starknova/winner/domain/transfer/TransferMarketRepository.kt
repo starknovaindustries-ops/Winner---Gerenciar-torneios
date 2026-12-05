@@ -16,8 +16,11 @@ class TransferMarketRepository(private val database: WinnerDatabase) {
     suspend fun createOffer(offer: TransferOffer, initialRevision: TransferOfferRevision): Long =
         database.withTransaction {
             require(offer.playerId > 0 && offer.toTeamId > 0)
+            require(offer.feeAmountMinor >= 0 && offer.currencyCode.matches(Regex("[A-Z]{3}")))
             require(offer.fromTeamId == null || offer.fromTeamId != offer.toTeamId)
+            require((offer.transferType == "FREE_AGENT") == (offer.fromTeamId == null))
             require(initialRevision.revisionNumber == 1)
+            require(initialRevision.feeAmountMinor == offer.feeAmountMinor && initialRevision.currencyCode == offer.currencyCode)
             val offerId = database.transferMarketDao().insertOffer(offer)
             database.transferMarketDao().insertRevision(initialRevision.copy(offerId = offerId))
             offerId
@@ -29,8 +32,13 @@ class TransferMarketRepository(private val database: WinnerDatabase) {
             "Proposta não encontrada."
         }
         require(offer.status in setOf("SUBMITTED", "UNDER_REVIEW", "COUNTER_OFFERED"))
+        require(revision.revisionNumber == marketRevisionNext(revision.offerId))
+        require(revision.feeAmountMinor >= 0 && revision.currencyCode == offer.currencyCode)
         database.transferMarketDao().insertRevision(revision)
     }
+
+    private suspend fun marketRevisionNext(offerId: Long): Int =
+        database.transferMarketDao().latestRevisionNumber(offerId) + 1
 
     /**
      * Completes a transfer once. A retry returns the existing PlayerTransfer id.
@@ -51,6 +59,7 @@ class TransferMarketRepository(private val database: WinnerDatabase) {
                 "Proposta marcada como concluída sem histórico correspondente."
             }.id
         }
+        require(offer.feeAmountMinor >= 0 && offer.currencyCode.matches(Regex("[A-Z]{3}")))
         require(offer.status == "PENDING_REGISTRATION") {
             "A proposta precisa estar aguardando registro para ser concluída."
         }
@@ -72,12 +81,19 @@ class TransferMarketRepository(private val database: WinnerDatabase) {
             require(loan.offerId == offerId && loan.playerId == offer.playerId)
             require(loan.parentClubId == offer.fromTeamId && loan.borrowingClubId == offer.toTeamId)
             require(loan.loanStartDate <= completedAt && loan.loanEndDate > completedAt)
+            require(loan.currencyCode == offer.currencyCode && loan.loanFeeAmountMinor >= 0)
+            require(loan.parentClubWageShareBasisPoints in 0..10_000)
+            require(loan.borrowingClubWageShareBasisPoints in 0..10_000)
             require(loan.parentClubWageShareBasisPoints + loan.borrowingClubWageShareBasisPoints == 10_000)
+            require(loan.purchaseFeeAmountMinor == null || loan.purchaseFeeAmountMinor > 0)
             marketDao.insertLoanAgreement(loan.copy(status = "ACTIVE", createdAt = completedAt))
         }
         if (contract != null) {
             require(contract.startDate <= contract.endDate && contract.startDate > 0)
-            require(contract.salaryAmountMinor > 0 && contract.currencyCode.matches(Regex("[A-Z]{3}")))
+            require(contract.salaryAmountMinor > 0 && contract.signingBonusMinor >= 0)
+            require(contract.currencyCode.matches(Regex("[A-Z]{3}")) && contract.currencyCode == offer.currencyCode)
+            require(contract.agentCommissionBasisPoints in 0..10_000)
+            require(contract.releaseClauseAmountMinor == null || contract.releaseClauseAmountMinor > 0)
             marketDao.insertContract(contract.copy(status = "ACTIVE", createdAt = completedAt))
         }
 
