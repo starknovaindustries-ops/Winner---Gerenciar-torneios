@@ -40,7 +40,7 @@ data class InternationalCompetitionEntry(
         Index(value = ["competitionId", "stage", "groupCode", "matchday"]),
         Index(value = ["homeNationalTeamId"]),
         Index(value = ["awayNationalTeamId"]),
-        Index(value = ["tieId", "legNumber"], unique = true)
+        Index(value = ["competitionId", "tieId", "legNumber"], unique = true)
     ]
 )
 data class InternationalCompetitionMatch(
