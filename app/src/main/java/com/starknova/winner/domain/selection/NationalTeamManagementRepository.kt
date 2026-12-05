@@ -66,20 +66,22 @@ class NationalTeamManagementRepository(private val database: WinnerDatabase) {
         }
 
         val recommendation = NationalTeamSelectionEngine.recommend(candidates, rules)
-        recommendation.selectedPlayerIds.forEach { playerId ->
+        val recommended = recommendation.selectedPlayerIds.map { it to "LONG_LIST" } +
+            recommendation.reservePlayerIds.map { it to "RESERVE" }
+        recommended.forEach { (playerId, stage) ->
             val callupId = dao.insertCallup(
                 NationalTeamCallup(
                     campaignId = campaignId,
                     playerId = playerId,
                     status = "SHORTLISTED",
-                    squadStage = "LONG_LIST",
+                    squadStage = stage,
                     calledAtEpochMillis = createdAtEpochMillis
                 )
             )
             dao.insertCallupEvent(
                 NationalTeamCallupEvent(
                     callupId = callupId,
-                    eventType = "RECOMMENDED",
+                    eventType = if (stage == "RESERVE") "RESERVE_RECOMMENDED" else "RECOMMENDED",
                     newStatus = "SHORTLISTED",
                     reason = "Recomendação automática; decisão final permanece com a comissão técnica.",
                     actor = "SELECTION_ENGINE",
@@ -178,3 +180,84 @@ class NationalTeamManagementRepository(private val database: WinnerDatabase) {
         check(dao.updateCampaignStatus(campaignId, "FINAL_SQUAD") == 1)
     }
 }
+
+
+    suspend fun replaceFinalCallup(
+        campaignId: Long,
+        outgoingPlayerId: Long,
+        incomingPlayerId: Long,
+        reason: String,
+        occurredAtEpochMillis: Long
+    ) = database.withTransaction {
+        require(outgoingPlayerId != incomingPlayerId)
+        val dao = database.nationalTeamDao()
+        val campaign = requireNotNull(dao.getCampaign(campaignId)) { "Campanha não encontrada." }
+        require(campaign.status == "FINAL_SQUAD") { "A campanha ainda não possui convocação final." }
+        val team = requireNotNull(dao.getNationalTeam(campaign.nationalTeamId))
+        val outgoing = requireNotNull(dao.getCallup(campaignId, outgoingPlayerId))
+        val incoming = requireNotNull(dao.getCallup(campaignId, incomingPlayerId))
+        require(outgoing.squadStage == "FINAL")
+        require(incoming.squadStage == "RESERVE" || incoming.squadStage == "LONG_LIST")
+        require(incoming.status == "SHORTLISTED" || incoming.status == "PRE_SELECTED")
+        NationalTeamCallupPolicy.requireTransition(outgoing.status, "REPLACED")
+
+        val player = requireNotNull(database.playerDao().getById(incomingPlayerId))
+        val expectedGender = when (team.teamCategory) {
+            "MEN" -> "M"
+            "WOMEN" -> "F"
+            else -> null
+        }
+        require(expectedGender == null || player.gender == expectedGender) { "Jogador incompatível com a categoria da seleção." }
+        val eligibility = dao.getPlayerNationalities(incomingPlayerId).firstOrNull { it.countryCode == team.countryCode }
+        require(eligibility?.eligibilityStatus == "CONFIRMED") { "Elegibilidade internacional não confirmada." }
+        require(eligibility.sportingSwitchStatus in setOf("NOT_REQUIRED", "APPROVED")) {
+            "Troca de associação ainda não aprovada."
+        }
+        val unavailable = dao.getAvailability(incomingPlayerId, occurredAtEpochMillis)
+            .any { it.availabilityType in setOf("INJURED", "SUSPENDED", "UNAVAILABLE", "CLUB_BLOCKED") }
+        require(!unavailable) { "O atleta substituto está indisponível." }
+
+        check(dao.markCallupReplaced(outgoing.id, incoming.id, occurredAtEpochMillis) == 1)
+        dao.insertCallupEvent(
+            NationalTeamCallupEvent(
+                callupId = outgoing.id,
+                eventType = "REPLACED",
+                previousStatus = outgoing.status,
+                newStatus = "REPLACED",
+                reason = reason,
+                actor = "MANAGER",
+                occurredAtEpochMillis = occurredAtEpochMillis
+            )
+        )
+
+        var incomingStatus = incoming.status
+        if (incomingStatus == "SHORTLISTED") {
+            check(dao.updateCallupStatus(incoming.id, "PRE_SELECTED", occurredAtEpochMillis) == 1)
+            dao.insertCallupEvent(
+                NationalTeamCallupEvent(
+                    callupId = incoming.id,
+                    eventType = "PRE_SELECTED",
+                    previousStatus = incomingStatus,
+                    newStatus = "PRE_SELECTED",
+                    reason = "Substituição de convocado.",
+                    actor = "MANAGER",
+                    occurredAtEpochMillis = occurredAtEpochMillis
+                )
+            )
+            incomingStatus = "PRE_SELECTED"
+        }
+        NationalTeamCallupPolicy.requireTransition(incomingStatus, "CALLED_UP")
+        check(dao.updateCallupStatus(incoming.id, "CALLED_UP", occurredAtEpochMillis) == 1)
+        check(dao.updateCallupStage(incoming.id, "FINAL") == 1)
+        dao.insertCallupEvent(
+            NationalTeamCallupEvent(
+                callupId = incoming.id,
+                eventType = "OFFICIAL_CALLUP",
+                previousStatus = incomingStatus,
+                newStatus = "CALLED_UP",
+                reason = "Convocação para substituir atleta dispensado.",
+                actor = "MANAGER",
+                occurredAtEpochMillis = occurredAtEpochMillis
+            )
+        )
+    }
