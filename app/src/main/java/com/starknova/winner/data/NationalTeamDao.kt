@@ -86,6 +86,9 @@ interface NationalTeamDao {
     @Query("UPDATE national_team_callups SET squadStage = :stage WHERE id = :callupId")
     suspend fun updateCallupStage(callupId: Long, stage: String): Int
 
+    @Query("UPDATE national_team_callups SET status = 'REPLACED', decisionAtEpochMillis = :atEpochMillis, replacedByCallupId = :replacementCallupId, squadStage = 'REPLACED' WHERE id = :callupId")
+    suspend fun markCallupReplaced(callupId: Long, replacementCallupId: Long, atEpochMillis: Long): Int
+
     @Query("SELECT COUNT(*) FROM national_team_callups WHERE campaignId = :campaignId AND squadStage = 'FINAL'")
     suspend fun countFinalSquad(campaignId: Long): Int
 }
