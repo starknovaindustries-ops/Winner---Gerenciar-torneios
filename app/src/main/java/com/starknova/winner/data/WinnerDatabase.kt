@@ -10,7 +10,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [Team::class, Player::class, PlayerRegistration::class, PlayerTransfer::class,
         Competition::class, Season::class, CompetitionEntry::class, Match::class, Federation::class, LeagueDivision::class],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 abstract class WinnerDatabase : RoomDatabase() {
@@ -76,6 +76,18 @@ abstract class WinnerDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE players ADD COLUMN pace INTEGER NOT NULL DEFAULT 50")
+                db.execSQL("ALTER TABLE players ADD COLUMN shooting INTEGER NOT NULL DEFAULT 50")
+                db.execSQL("ALTER TABLE players ADD COLUMN passing INTEGER NOT NULL DEFAULT 50")
+                db.execSQL("ALTER TABLE players ADD COLUMN dribbling INTEGER NOT NULL DEFAULT 50")
+                db.execSQL("ALTER TABLE players ADD COLUMN defending INTEGER NOT NULL DEFAULT 50")
+                db.execSQL("ALTER TABLE players ADD COLUMN physical INTEGER NOT NULL DEFAULT 50")
+                db.execSQL("ALTER TABLE players ADD COLUMN overallCalculated INTEGER")
+            }
+        }
+
         private val DEFAULT_DATA_CALLBACK = object : RoomDatabase.Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
@@ -93,7 +105,7 @@ abstract class WinnerDatabase : RoomDatabase() {
         fun getInstance(context: Context): WinnerDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(context.applicationContext, WinnerDatabase::class.java, "winner_database")
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
             }
     }
 }
