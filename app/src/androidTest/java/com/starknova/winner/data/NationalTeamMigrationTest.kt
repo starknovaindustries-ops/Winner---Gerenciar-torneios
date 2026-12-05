@@ -20,7 +20,7 @@ class NationalTeamMigrationTest {
             .name("winner-national-migration-8-test.db")
             .callback(object : SupportSQLiteOpenHelper.Callback(8) {
                 override fun onCreate(db: SupportSQLiteDatabase) {
-                    db.execSQL("CREATE TABLE players (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, position TEXT NOT NULL, nationality TEXT NOT NULL, overall INTEGER NOT NULL DEFAULT 60, marketValueEur INTEGER NOT NULL DEFAULT 0, pace INTEGER NOT NULL, shooting INTEGER NOT NULL, passing INTEGER NOT NULL, dribbling INTEGER NOT NULL, defending INTEGER NOT NULL, physical INTEGER NOT NULL, overallCalculated INTEGER, gender TEXT)")
+                    db.execSQL("CREATE TABLE players (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, position TEXT NOT NULL, nationality TEXT NOT NULL, overall INTEGER NOT NULL DEFAULT 60, marketValueEur INTEGER NOT NULL DEFAULT 0, pace INTEGER NOT NULL, shooting INTEGER NOT NULL, passing INTEGER NOT NULL, dribbling INTEGER NOT NULL, defending INTEGER NOT NULL, physical INTEGER NOT NULL, overallCalculated INTEGER)")
                     db.execSQL("INSERT INTO players (id, name, position, nationality, overall, marketValueEur, pace, shooting, passing, dribbling, defending, physical, overallCalculated) VALUES (9, 'Jogador legado', 'MID', 'BRA', 77, 500000, 70, 75, 80, 78, 50, 65, 70)")
                 }
                 override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
