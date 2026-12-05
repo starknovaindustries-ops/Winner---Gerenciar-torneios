@@ -320,7 +320,7 @@ private fun MatchesPanel(database: WinnerDatabase) {
         Text("Visitante")
         teams.forEach { t -> Button(onClick = { awayId = t.id }) { Text(if (awayId == t.id) "✓ ${t.name}" else t.name) } }
         OutlinedTextField(round, { round = it.filter(Char::isDigit) }, label = { Text("Rodada") })
-        Button(onClick = { val id = seasonId; val h = homeId; val a = awayId; if (id != null && h != null && a != null && h != a) scope.launch { database.matchDao().insert(Match(seasonId = id, homeTeamId = h, awayTeamId = a, round = round.toIntOrNull() ?: 1)); homeId = null; awayId = null } }, enabled = seasonId != null && homeId != null && awayId != null && homeId != awayId) { Text("Criar partida") }
+        Button(onClick = { val id = seasonId; val h = homeId; val a = awayId; if (id != null && h != null && a != null && h != a) scope.launch { FootballRepository(database).createMatch(Match(seasonId = id, homeTeamId = h, awayTeamId = a, round = round.toIntOrNull() ?: 1)); homeId = null; awayId = null } }, enabled = seasonId != null && homeId != null && awayId != null && homeId != awayId) { Text("Criar partida") }
         Text("Partidas da temporada", style = MaterialTheme.typography.titleMedium)
         matches.forEach { match ->
             val home = teams.firstOrNull { it.id == match.homeTeamId }?.name ?: "Mandante"
@@ -343,7 +343,7 @@ private fun MatchesPanel(database: WinnerDatabase) {
                         val h = scoreHome.toIntOrNull()
                         val a = scoreAway.toIntOrNull()
                         if (h != null && a != null) scope.launch {
-                            database.matchDao().recordResult(match.id, h, a)
+                            FootballRepository(database).recordMatchResult(match.id, h, a)
                             scoreHome = ""
                             scoreAway = ""
                         }
