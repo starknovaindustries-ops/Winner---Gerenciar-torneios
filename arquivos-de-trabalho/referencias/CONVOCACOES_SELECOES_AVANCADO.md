@@ -15,7 +15,7 @@ A recomendação automática é uma ferramenta da comissão técnica. A decisão
 
 A migração incremental `8 → 9` adiciona `birthDateEpochMillis` em `players` e as tabelas:
 
-- `national_teams`: identidade da seleção, país, confederação, escudo, treinador e associação.
+- `national_teams`: identidade da seleção, país, categoria masculina/feminina, confederação, escudo, treinador e associação.
 - `player_nationalities`: múltiplas nacionalidades por atleta, base jurídica, estado de elegibilidade e eventual troca de associação.
 - `national_team_campaigns`: campanha de convocação, categoria, competição/temporada, janela, prazo, limite do elenco e estado.
 - `national_team_callups`: participação do jogador na pré-lista ou lista final, situação, número e função.
@@ -55,7 +55,7 @@ Estados iniciais de atleta: `SHORTLISTED`, `PRE_SELECTED`, `CALLED_UP`, `ACCEPTE
 ## 5. Recomendação automática
 
 `NationalTeamSelectionEngine` considera:
-- Elegibilidade confirmada para o país selecionado.
+- Elegibilidade confirmada para o país selecionado e compatibilidade de categoria masculina/feminina.
 - Troca esportiva aprovada, quando necessária.
 - Indisponibilidade ativa.
 - Data de nascimento e idade na data de referência para categorias com limite.
