@@ -31,7 +31,8 @@ class NationalTeamManagementRepository(private val database: WinnerDatabase) {
         val dao = database.nationalTeamDao()
         val campaign = requireNotNull(dao.getCampaign(campaignId)) { "Campanha de seleção não encontrada." }
         val nationalTeam = requireNotNull(dao.getNationalTeam(campaign.nationalTeamId)) { "Seleção não encontrada." }
-        require(campaign.status == "DRAFT" || campaign.status == "SHORTLIST")
+        require(campaign.status == "DRAFT")
+        require(dao.countCallups(campaignId) == 0) { "A campanha já possui uma pré-lista; crie uma nova revisão antes de recomendar novamente." }
         require(rules.countryCode == nationalTeam.countryCode)
         require(rules.rosterLimit == campaign.rosterLimit)
         require(rules.goalkeeperLimit == campaign.goalkeeperLimit)
@@ -59,6 +60,7 @@ class NationalTeamManagementRepository(private val database: WinnerDatabase) {
                 )
             )
         }
+        check(dao.updateCampaignStatus(campaignId, "SHORTLIST") == 1)
         recommendation
     }
 
