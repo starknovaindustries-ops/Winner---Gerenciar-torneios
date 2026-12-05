@@ -16,6 +16,7 @@ class NationalTeamSelectionEngineTest {
             overall = overall,
             birthDateEpochMillis = millis(birth),
             nationalities = listOf(NationalEligibility("BRA", status)),
+            gender = "M",
             activeUnavailability = availability
         )
 
