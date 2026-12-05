@@ -24,6 +24,9 @@ interface InternationalCompetitionDao {
     suspend fun getEntries(competitionId: Long): List<InternationalCompetitionEntry>
 
     @Query("SELECT * FROM international_competition_matches WHERE competitionId = :competitionId ORDER BY stage, groupCode, matchday, id")
+    suspend fun getMatches(competitionId: Long): List<InternationalCompetitionMatch>
+
+    @Query("SELECT * FROM international_competition_matches WHERE competitionId = :competitionId ORDER BY stage, groupCode, matchday, id")
     fun observeMatches(competitionId: Long): Flow<List<InternationalCompetitionMatch>>
 
     @Query("DELETE FROM international_competition_matches WHERE competitionId = :competitionId AND stage = :stage")
