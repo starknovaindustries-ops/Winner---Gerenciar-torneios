@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main, feature/advanced-transfer-market-foundation, feature/national-team-calendar-international-stats]
+    branches: [main, feature/advanced-transfer-market-foundation, feature/advanced-national-team-callups-v1]
   workflow_dispatch:
 
 jobs:
