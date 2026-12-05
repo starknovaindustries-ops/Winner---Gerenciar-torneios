@@ -18,6 +18,7 @@ data class SelectionCandidate(
     val overall: Int,
     val birthDateEpochMillis: Long?,
     val nationalities: List<NationalEligibility>,
+    val gender: String? = null,
     val activeUnavailability: Set<String> = emptySet()
 )
 
@@ -29,6 +30,7 @@ data class NationalTeamSelectionRules(
     val minimumAge: Int? = null,
     val maximumAge: Int? = null,
     val minimumOverall: Int = 1,
+    val requiredGender: String? = null,
     val minimumByPosition: Map<String, Int> = emptyMap()
 ) {
     fun validate() {
@@ -39,6 +41,7 @@ data class NationalTeamSelectionRules(
         require(maximumAge == null || maximumAge >= 0)
         require(minimumAge == null || maximumAge == null || minimumAge <= maximumAge)
         require(minimumOverall in 1..99)
+        require(requiredGender == null || requiredGender in setOf("M", "F"))
         require(minimumByPosition.values.all { it >= 0 })
         require(minimumByPosition.values.sum() + goalkeeperLimit <= rosterLimit) {
             "As vagas mínimas excedem o tamanho da convocação."
@@ -113,6 +116,7 @@ object NationalTeamSelectionEngine {
         if (candidate.playerId <= 0) return "INVALID_PLAYER_ID"
         if (candidate.overall !in 1..99) return "INVALID_OVERALL"
         if (candidate.overall < rules.minimumOverall) return "BELOW_MINIMUM_OVERALL"
+        if (rules.requiredGender != null && candidate.gender != rules.requiredGender) return "GENDER_MISMATCH_OR_MISSING"
         val nationality = candidate.nationalities.firstOrNull { it.countryCode == rules.countryCode }
             ?: return "NO_NATIONALITY_RECORD"
         if (nationality.eligibilityStatus != "CONFIRMED") return "ELIGIBILITY_NOT_CONFIRMED"
