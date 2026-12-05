@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, feature/advanced-transfer-market-foundation, feature/national-team-calendar-international-stats]
   workflow_dispatch:
 
 jobs:
@@ -26,6 +26,8 @@ jobs:
         run: gradle :app:testDebugUnitTest :app:assembleDebug
       - name: Run Android instrumentation tests
         uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 30
           target: default
