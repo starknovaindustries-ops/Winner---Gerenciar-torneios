@@ -27,6 +27,7 @@ data class NationalTeamSelectionRules(
     val referenceDateEpochMillis: Long,
     val rosterLimit: Int = 23,
     val goalkeeperLimit: Int = 3,
+    val reserveLimit: Int = 5,
     val minimumAge: Int? = null,
     val maximumAge: Int? = null,
     val minimumOverall: Int = 1,
@@ -37,6 +38,7 @@ data class NationalTeamSelectionRules(
         require(countryCode.matches(Regex("[A-Z]{3}"))) { "Use código de país ISO/FIFA de três letras." }
         require(rosterLimit > 0)
         require(goalkeeperLimit in 0..rosterLimit)
+        require(reserveLimit in 0..100)
         require(minimumAge == null || minimumAge >= 0)
         require(maximumAge == null || maximumAge >= 0)
         require(minimumAge == null || maximumAge == null || minimumAge <= maximumAge)
@@ -103,7 +105,7 @@ object NationalTeamSelectionEngine {
 
         return SelectionRecommendation(
             selectedPlayerIds = selected.toList(),
-            reservePlayerIds = eligible.map { it.playerId }.filter { it !in selected },
+            reservePlayerIds = eligible.map { it.playerId }.filter { it !in selected }.take(rules.reserveLimit),
             excludedReasons = excluded,
             unfilledGoalkeeperSlots = missingGoalkeepers,
             unfilledPositionSlots = missingPositions
