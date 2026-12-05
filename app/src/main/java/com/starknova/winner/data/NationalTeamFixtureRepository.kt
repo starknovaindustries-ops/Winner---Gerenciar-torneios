@@ -19,7 +19,7 @@ class NationalTeamFixtureRepository(private val database: WinnerDatabase) {
         true
     }
 
-    suspend fun deleteFixture(fixtureId: Long): Boolean = database.withTransaction {
+    suspend fun cancelFixture(fixtureId: Long): Boolean = database.withTransaction {
         val fixture = database.nationalTeamDao().getFixture(fixtureId) ?: return@withTransaction false
         database.nationalTeamDao().updateFixture(fixture.copy(status = "CANCELLED"))
         calendarRepository.onNationalFixtureSaved(fixture.copy(status = "CANCELLED"))
