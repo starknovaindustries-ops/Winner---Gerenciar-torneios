@@ -21,7 +21,19 @@ object InternationalCompetitionEngine {
     fun generateGroupStage(
         groups: Map<String, List<Long>>,
         doubleRound: Boolean
+    ): List<InternationalMatchPlan> = generateRoundRobinStage(groups, "GROUP", doubleRound)
+
+    fun generateQualifyingStage(
+        pools: Map<String, List<Long>>,
+        doubleRound: Boolean
+    ): List<InternationalMatchPlan> = generateRoundRobinStage(pools, "QUALIFYING", doubleRound)
+
+    fun generateRoundRobinStage(
+        groups: Map<String, List<Long>>,
+        stage: String,
+        doubleRound: Boolean
     ): List<InternationalMatchPlan> {
+        require(stage == "GROUP" || stage == "QUALIFYING")
         require(groups.isNotEmpty()) { "A competição precisa ter ao menos um grupo." }
         val result = mutableListOf<InternationalMatchPlan>()
         groups.toSortedMap().forEach { (groupCode, originalTeams) ->
@@ -42,9 +54,9 @@ object InternationalCompetitionEngine {
                         val home = if ((round + i) % 2 == 0) first else second
                         val away = if (home == first) second else first
                         val tie = groupCode + "-G" + (round + 1) + "-M" + (i + 1)
-                        result += InternationalMatchPlan("GROUP", groupCode, round + 1, home, away, tie)
+                        result += InternationalMatchPlan(stage, groupCode, round + 1, home, away, tie)
                         if (doubleRound) {
-                            result += InternationalMatchPlan("GROUP", groupCode, round + rounds + 1, away, home, tie, 2)
+                            result += InternationalMatchPlan(stage, groupCode, round + rounds + 1, away, home, tie, 2)
                         }
                     }
                 }
