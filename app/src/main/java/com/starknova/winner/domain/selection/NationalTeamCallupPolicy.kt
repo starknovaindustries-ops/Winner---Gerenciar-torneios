@@ -4,7 +4,7 @@ object NationalTeamCallupPolicy {
     private val transitions = mapOf(
         "SHORTLISTED" to setOf("PRE_SELECTED", "REMOVED"),
         "PRE_SELECTED" to setOf("CALLED_UP", "REMOVED"),
-        "CALLED_UP" to setOf("ACCEPTED", "DECLINED", "INJURED", "SUSPENDED", "RELEASED"),
+        "CALLED_UP" to setOf("ACCEPTED", "DECLINED", "INJURED", "SUSPENDED", "RELEASED", "REPLACED"),
         "ACCEPTED" to setOf("INJURED", "SUSPENDED", "RELEASED", "REPLACED"),
         "INJURED" to setOf("RELEASED", "REPLACED"),
         "SUSPENDED" to setOf("RELEASED", "REPLACED"),
