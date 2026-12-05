@@ -17,7 +17,7 @@ class FootballRepository(private val database: WinnerDatabase) {
     suspend fun rescheduleMatch(matchId: Long, kickoffEpochMillis: Long?): Boolean = database.withTransaction {
         val current = database.matchDao().getById(matchId) ?: return@withTransaction false
         if (kickoffEpochMillis == null) {
-            database.matchDao().setKickoff(matchId, 0L)
+            database.matchDao().setKickoff(matchId, null)
             calendarRepository.onSourceRemoved(GlobalCalendarRepository.SOURCE_CLUB_MATCH, matchId)
         } else {
             database.matchDao().setKickoff(matchId, kickoffEpochMillis)
