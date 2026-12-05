@@ -12,8 +12,12 @@ class InternationalCompetitionRepository(private val database: WinnerDatabase) {
         groups: Map<String, List<Long>>
     ): Long = database.withTransaction {
         require(groups.isNotEmpty())
+        require(competition.teamsPerGroup >= 2)
+        require(competition.qualifiersPerGroup == 2) { "Esta versão gera dois classificados por grupo." }
+        require(competition.knockoutLegs in 1..2)
         val allTeams = groups.values.flatten()
         require(allTeams.size == allTeams.distinct().size) { "Uma seleção não pode estar em dois grupos." }
+        allTeams.forEach { teamId -> require(database.nationalTeamDao().getNationalTeam(teamId) != null) { "Seleção não encontrada: " + teamId } }
         require(groups.values.all { it.size in 2..competition.teamsPerGroup }) {
             "Quantidade de seleções inválida para o tamanho dos grupos."
         }
