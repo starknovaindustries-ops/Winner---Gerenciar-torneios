@@ -21,11 +21,13 @@ interface LeagueDivisionDao {
 interface PlayerDao {
     @Query("SELECT * FROM players ORDER BY name COLLATE NOCASE") fun observeAll(): Flow<List<Player>>
     @Insert suspend fun insert(player: Player): Long
+    @Query("SELECT * FROM players WHERE id = :playerId LIMIT 1") suspend fun getById(playerId: Long): Player?
+    @Query("UPDATE players SET pace = :pace, shooting = :shooting, passing = :passing, dribbling = :dribbling, defending = :defending, physical = :physical, overallCalculated = :overallCalculated WHERE id = :playerId") suspend fun updateAttributes(playerId: Long, pace: Int, shooting: Int, passing: Int, dribbling: Int, defending: Int, physical: Int, overallCalculated: Int)
 }
 @Dao
 interface RegistrationDao {
     @Query("SELECT * FROM player_registrations WHERE playerId = :playerId ORDER BY startDate DESC") fun observeHistory(playerId: Long): Flow<List<PlayerRegistration>>
-    @Query("SELECT AVG(p.overall) FROM player_registrations r INNER JOIN players p ON p.id = r.playerId WHERE r.teamId = :teamId AND r.endDate IS NULL") suspend fun averageOverall(teamId: Long): Double?
+    @Query("SELECT AVG(COALESCE(p.overallCalculated, p.overall)) FROM player_registrations r INNER JOIN players p ON p.id = r.playerId WHERE r.teamId = :teamId AND r.endDate IS NULL") suspend fun averageOverall(teamId: Long): Double?
     @Query("SELECT * FROM player_registrations WHERE playerId = :playerId AND endDate IS NULL ORDER BY startDate DESC LIMIT 1") suspend fun currentForPlayer(playerId: Long): PlayerRegistration?
     @Query("UPDATE player_registrations SET endDate = :endDate WHERE playerId = :playerId AND endDate IS NULL") suspend fun closeCurrentRegistration(playerId: Long, endDate: Long)
     @Insert suspend fun insert(registration: PlayerRegistration)
