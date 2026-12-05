@@ -30,6 +30,12 @@ interface TransferMarketDao {
     @Query("UPDATE transfer_offers SET status = :status, updatedAt = :updatedAt WHERE id = :offerId")
     suspend fun updateOfferStatus(offerId: Long, status: String, updatedAt: Long): Int
 
+    @Query("SELECT COUNT(*) FROM player_contracts WHERE playerId = :playerId")
+    suspend fun countContracts(playerId: Long): Int
+
+    @Query("SELECT COUNT(*) FROM loan_agreements WHERE offerId = :offerId")
+    suspend fun countLoans(offerId: Long): Int
+
     @Query("SELECT * FROM player_contracts WHERE playerId = :playerId ORDER BY startDate DESC")
     fun observeContracts(playerId: Long): kotlinx.coroutines.flow.Flow<List<PlayerContract>>
 }
