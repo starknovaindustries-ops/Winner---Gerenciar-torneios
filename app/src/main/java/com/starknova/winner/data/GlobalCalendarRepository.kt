@@ -29,7 +29,7 @@ class GlobalCalendarRepository(
         val away = database.teamDao().getById(match.awayTeamId)?.name ?: "Clube " + match.awayTeamId
         database.calendarEventDao().upsert(CalendarEvent(
             sourceType = SOURCE_CLUB_MATCH, sourceId = match.id, eventType = EVENT_CLUB_MATCH,
-            title = "$" + "{home} x $" + "{away}", startEpochMillis = kickoff, status = match.status,
+            title = home + " x " + away, startEpochMillis = kickoff, status = match.status,
             seasonId = match.seasonId, clubHomeTeamId = match.homeTeamId, clubAwayTeamId = match.awayTeamId
         ))
     }
