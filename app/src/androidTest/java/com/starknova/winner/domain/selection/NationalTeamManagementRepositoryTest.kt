@@ -40,7 +40,7 @@ class NationalTeamManagementRepositoryTest {
     fun shortlistUsesStoredEligibilityAndAvailabilityAndFinalizesWithAuditTrail() = runBlocking {
         val dao = database.nationalTeamDao()
         val teamId = dao.insertNationalTeam(
-            NationalTeam(name = "Brasil", countryCode = "BRA", confederationCode = "CONMEBOL")
+            NationalTeam(name = "Brasil", countryCode = "BRA", teamCategory = "MEN", confederationCode = "CONMEBOL")
         )
         val campaignId = repository.createCampaign(
             NationalTeamCampaign(
@@ -54,13 +54,13 @@ class NationalTeamManagementRepositoryTest {
         )
 
         val keeperId = database.playerDao().insert(
-            Player(name = "Goleiro", position = "GK", nationality = "BRA", overall = 88, birthDateEpochMillis = millis("2000-01-01"))
+            Player(name = "Goleiro", position = "GK", nationality = "BRA", overall = 88, birthDateEpochMillis = millis("2000-01-01"), gender = "M")
         )
         val defenderId = database.playerDao().insert(
-            Player(name = "Defensor", position = "DEF", nationality = "BRA", overall = 86, birthDateEpochMillis = millis("2000-01-01"))
+            Player(name = "Defensor", position = "DEF", nationality = "BRA", overall = 86, birthDateEpochMillis = millis("2000-01-01"), gender = "M")
         )
         val injuredId = database.playerDao().insert(
-            Player(name = "Atacante lesionado", position = "FWD", nationality = "BRA", overall = 95, birthDateEpochMillis = millis("2000-01-01"))
+            Player(name = "Atacante lesionado", position = "FWD", nationality = "BRA", overall = 95, birthDateEpochMillis = millis("2000-01-01"), gender = "M")
         )
 
         listOf(keeperId, defenderId, injuredId).forEach { playerId ->
@@ -91,7 +91,8 @@ class NationalTeamManagementRepositoryTest {
                 countryCode = "BRA",
                 referenceDateEpochMillis = 3_000,
                 rosterLimit = 3,
-                goalkeeperLimit = 1
+                goalkeeperLimit = 1,
+                requiredGender = "M"
             ),
             createdAtEpochMillis = 3_000
         )
