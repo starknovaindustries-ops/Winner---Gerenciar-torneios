@@ -22,24 +22,44 @@ class NationalTeamManagementRepository(private val database: WinnerDatabase) {
         database.nationalTeamDao().insertCampaign(campaign)
     }
 
-    suspend fun createRecommendation(
+    suspend fun generateShortlist(
         campaignId: Long,
-        candidates: List<SelectionCandidate>,
+        playerIds: List<Long>,
         rules: NationalTeamSelectionRules,
         createdAtEpochMillis: Long
     ): SelectionRecommendation = database.withTransaction {
+        require(playerIds.distinct().size == playerIds.size) { "A lista de observação contém jogadores duplicados." }
         val dao = database.nationalTeamDao()
         val campaign = requireNotNull(dao.getCampaign(campaignId)) { "Campanha de seleção não encontrada." }
         val nationalTeam = requireNotNull(dao.getNationalTeam(campaign.nationalTeamId)) { "Seleção não encontrada." }
         require(campaign.status == "DRAFT")
-        require(dao.countCallups(campaignId) == 0) { "A campanha já possui uma pré-lista; crie uma nova revisão antes de recomendar novamente." }
+        require(dao.countCallups(campaignId) == 0) { "A campanha já possui uma pré-lista." }
         require(rules.countryCode == nationalTeam.countryCode)
         require(rules.rosterLimit == campaign.rosterLimit)
         require(rules.goalkeeperLimit == campaign.goalkeeperLimit)
+
+        val candidates = playerIds.map { playerId ->
+            val player = requireNotNull(database.playerDao().getById(playerId)) {
+                "Jogador $playerId não encontrado."
+            }
+            val nationalities = dao.getPlayerNationalities(playerId).map {
+                NationalEligibility(it.countryCode, it.eligibilityStatus, it.sportingSwitchStatus)
+            }
+            val unavailable = dao.getAvailability(playerId, rules.referenceDateEpochMillis)
+                .map { it.availabilityType }.toSet()
+            SelectionCandidate(
+                playerId = player.id,
+                name = player.name,
+                position = player.position,
+                overall = player.overallCalculated ?: player.overall,
+                birthDateEpochMillis = player.birthDateEpochMillis,
+                nationalities = nationalities,
+                activeUnavailability = unavailable
+            )
+        }
+
         val recommendation = NationalTeamSelectionEngine.recommend(candidates, rules)
-        val byId = candidates.associateBy { it.playerId }
         recommendation.selectedPlayerIds.forEach { playerId ->
-            val player = requireNotNull(byId[playerId])
             val callupId = dao.insertCallup(
                 NationalTeamCallup(
                     campaignId = campaignId,
@@ -97,7 +117,7 @@ class NationalTeamManagementRepository(private val database: WinnerDatabase) {
         require(playerIds.distinct().size == playerIds.size) { "A convocação contém jogadores duplicados." }
         val dao = database.nationalTeamDao()
         val campaign = requireNotNull(dao.getCampaign(campaignId)) { "Campanha não encontrada." }
-        require(campaign.status in setOf("DRAFT", "SHORTLIST", "PRE_LIST_PUBLISHED"))
+        require(campaign.status in setOf("SHORTLIST", "PRE_LIST_PUBLISHED"))
         require(playerIds.isNotEmpty() && playerIds.size <= campaign.rosterLimit) {
             "Quantidade de jogadores fora do limite da convocação."
         }
