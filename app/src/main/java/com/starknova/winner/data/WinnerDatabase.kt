@@ -172,7 +172,7 @@ abstract class WinnerDatabase : RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_international_competition_matches_competitionId_stage_groupCode_matchday ON international_competition_matches(competitionId, stage, groupCode, matchday)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_international_competition_matches_homeNationalTeamId ON international_competition_matches(homeNationalTeamId)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_international_competition_matches_awayNationalTeamId ON international_competition_matches(awayNationalTeamId)")
-                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_international_competition_matches_tieId_legNumber ON international_competition_matches(tieId, legNumber)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_international_competition_matches_competitionId_tieId_legNumber ON international_competition_matches(competitionId, tieId, legNumber)")
             }
         }
 
