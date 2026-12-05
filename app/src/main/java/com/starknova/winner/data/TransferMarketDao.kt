@@ -18,6 +18,9 @@ interface TransferMarketDao {
     @Query("SELECT * FROM transfer_offers WHERE id = :offerId LIMIT 1")
     fun observeOffer(offerId: Long): kotlinx.coroutines.flow.Flow<TransferOffer?>
 
+    @Query("SELECT COALESCE(MAX(revisionNumber), 0) FROM transfer_offer_revisions WHERE offerId = :offerId")
+    suspend fun latestRevisionNumber(offerId: Long): Int
+
     @Query("SELECT * FROM transfer_offer_revisions WHERE offerId = :offerId ORDER BY revisionNumber")
     fun observeOfferHistory(offerId: Long): kotlinx.coroutines.flow.Flow<List<TransferOfferRevision>>
 
