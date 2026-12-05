@@ -13,8 +13,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         PlayerContract::class, TransferOffer::class, TransferOfferRevision::class, LoanAgreement::class,
         NationalTeam::class, PlayerNationality::class, NationalTeamCampaign::class, NationalTeamCallup::class,
         NationalTeamCallupEvent::class, PlayerAvailability::class, NationalTeamStaff::class,
-        NationalTeamFixture::class, NationalTeamAppearance::class, CalendarEvent::class],
-    version = 10,
+        NationalTeamFixture::class, NationalTeamAppearance::class, CalendarEvent::class,
+        InternationalCompetition::class, InternationalCompetitionEntry::class, InternationalCompetitionMatch::class],
+    version = 11,
     exportSchema = false
 )
 abstract class WinnerDatabase : RoomDatabase() {
@@ -25,6 +26,8 @@ abstract class WinnerDatabase : RoomDatabase() {
     abstract fun transferMarketDao(): TransferMarketDao
     abstract fun nationalTeamDao(): NationalTeamDao
     abstract fun calendarEventDao(): CalendarEventDao
+    abstract fun internationalCompetitionDao(): InternationalCompetitionDao
+    abstract fun internationalCareerStatsDao(): InternationalCareerStatsDao
     abstract fun competitionDao(): CompetitionDao
     abstract fun seasonDao(): SeasonDao
     abstract fun competitionEntryDao(): CompetitionEntryDao
@@ -156,6 +159,23 @@ abstract class WinnerDatabase : RoomDatabase() {
             }
         }
 
+
+        internal val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS international_competitions (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, confederationCode TEXT NOT NULL, competitionType TEXT NOT NULL, gender TEXT NOT NULL, ageCategory TEXT NOT NULL, seasonLabel TEXT NOT NULL, teamsPerGroup INTEGER NOT NULL, qualifiersPerGroup INTEGER NOT NULL, doubleRoundGroupStage INTEGER NOT NULL, knockoutLegs INTEGER NOT NULL, hasThirdPlacePlayoff INTEGER NOT NULL, status TEXT NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_international_competitions_confederationCode ON international_competitions(confederationCode)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_international_competitions_status ON international_competitions(status)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS international_competition_entries (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, competitionId INTEGER NOT NULL, nationalTeamId INTEGER NOT NULL, groupCode TEXT NOT NULL, seed INTEGER, status TEXT NOT NULL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_international_competition_entries_competitionId_nationalTeamId ON international_competition_entries(competitionId, nationalTeamId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_international_competition_entries_competitionId_groupCode ON international_competition_entries(competitionId, groupCode)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS international_competition_matches (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, competitionId INTEGER NOT NULL, stage TEXT NOT NULL, groupCode TEXT, matchday INTEGER, homeNationalTeamId INTEGER NOT NULL, awayNationalTeamId INTEGER NOT NULL, kickoffEpochMillis INTEGER, status TEXT NOT NULL, homeGoals INTEGER, awayGoals INTEGER, homePenalties INTEGER, awayPenalties INTEGER, tieId TEXT NOT NULL, legNumber INTEGER NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_international_competition_matches_competitionId_stage_groupCode_matchday ON international_competition_matches(competitionId, stage, groupCode, matchday)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_international_competition_matches_homeNationalTeamId ON international_competition_matches(homeNationalTeamId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_international_competition_matches_awayNationalTeamId ON international_competition_matches(awayNationalTeamId)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_international_competition_matches_tieId_legNumber ON international_competition_matches(tieId, legNumber)")
+            }
+        }
+
         private val DEFAULT_DATA_CALLBACK = object : RoomDatabase.Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
@@ -173,7 +193,7 @@ abstract class WinnerDatabase : RoomDatabase() {
         fun getInstance(context: Context): WinnerDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(context.applicationContext, WinnerDatabase::class.java, "winner_database")
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
             }
     }
 }
