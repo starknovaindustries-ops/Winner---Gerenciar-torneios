@@ -1,0 +1,112 @@
+package com.starknova.winner.domain.selection
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.starknova.winner.data.*
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+@RunWith(AndroidJUnit4::class)
+class NationalTeamManagementRepositoryTest {
+    private lateinit var database: WinnerDatabase
+    private lateinit var repository: NationalTeamManagementRepository
+
+    private fun millis(date: String) =
+        LocalDate.parse(date).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+    @Before
+    fun setUp() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        database = Room.inMemoryDatabaseBuilder(context, WinnerDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        repository = NationalTeamManagementRepository(database)
+    }
+
+    @After
+    fun tearDown() {
+        database.close()
+    }
+
+    @Test
+    fun shortlistUsesStoredEligibilityAndAvailabilityAndFinalizesWithAuditTrail() = runBlocking {
+        val dao = database.nationalTeamDao()
+        val teamId = dao.insertNationalTeam(
+            NationalTeam(name = "Brasil", countryCode = "BRA", confederationCode = "CONMEBOL")
+        )
+        val campaignId = repository.createCampaign(
+            NationalTeamCampaign(
+                nationalTeamId = teamId,
+                name = "Eliminatórias 2026",
+                campaignType = "QUALIFIERS",
+                rosterLimit = 3,
+                goalkeeperLimit = 1,
+                createdAtEpochMillis = 1_000
+            )
+        )
+
+        val keeperId = database.playerDao().insert(
+            Player(name = "Goleiro", position = "GK", nationality = "BRA", overall = 88, birthDateEpochMillis = millis("2000-01-01"))
+        )
+        val defenderId = database.playerDao().insert(
+            Player(name = "Defensor", position = "DEF", nationality = "BRA", overall = 86, birthDateEpochMillis = millis("2000-01-01"))
+        )
+        val injuredId = database.playerDao().insert(
+            Player(name = "Atacante lesionado", position = "FWD", nationality = "BRA", overall = 95, birthDateEpochMillis = millis("2000-01-01"))
+        )
+
+        listOf(keeperId, defenderId, injuredId).forEach { playerId ->
+            dao.insertNationality(
+                PlayerNationality(
+                    playerId = playerId,
+                    countryCode = "BRA",
+                    eligibilityStatus = "CONFIRMED",
+                    eligibilityBasis = "BIRTHPLACE",
+                    sportingSwitchStatus = "NOT_REQUIRED"
+                )
+            )
+        }
+        dao.insertAvailability(
+            PlayerAvailability(
+                playerId = injuredId,
+                availabilityType = "INJURED",
+                startEpochMillis = 2_000,
+                endEpochMillis = 9_000,
+                note = "Lesão muscular"
+            )
+        )
+
+        val recommendation = repository.generateShortlist(
+            campaignId = campaignId,
+            playerIds = listOf(keeperId, defenderId, injuredId),
+            rules = NationalTeamSelectionRules(
+                countryCode = "BRA",
+                referenceDateEpochMillis = 3_000,
+                rosterLimit = 3,
+                goalkeeperLimit = 1
+            ),
+            createdAtEpochMillis = 3_000
+        )
+
+        assertEquals(setOf(keeperId, defenderId), recommendation.selectedPlayerIds.toSet())
+        assertEquals("UNAVAILABLE", recommendation.excludedReasons[injuredId])
+        assertEquals("SHORTLIST", dao.getCampaign(campaignId)?.status)
+
+        repository.confirmFinalSquad(campaignId, recommendation.selectedPlayerIds, 4_000)
+
+        val callups = dao.getCallups(campaignId)
+        assertEquals(2, callups.size)
+        assertTrue(callups.all { it.status == "CALLED_UP" && it.squadStage == "FINAL" })
+        assertEquals("FINAL_SQUAD", dao.getCampaign(campaignId)?.status)
+        assertTrue(callups.all { dao.countCallupEvents(it.id) >= 3 })
+        assertEquals(2, dao.countFinalSquad(campaignId))
+    }
+}
