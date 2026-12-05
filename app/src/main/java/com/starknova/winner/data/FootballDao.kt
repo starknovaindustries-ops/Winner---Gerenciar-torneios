@@ -35,7 +35,8 @@ interface RegistrationDao {
 @Dao
 interface TransferDao {
     @Query("SELECT * FROM player_transfers ORDER BY transferDate DESC") fun observeAll(): Flow<List<PlayerTransfer>>
-    @Insert suspend fun insert(transfer: PlayerTransfer)
+    @Query("SELECT * FROM player_transfers WHERE transferOfferId = :offerId LIMIT 1") suspend fun getByOfferId(offerId: Long): PlayerTransfer?
+    @Insert suspend fun insert(transfer: PlayerTransfer): Long
 }
 @Dao
 interface CompetitionDao {
