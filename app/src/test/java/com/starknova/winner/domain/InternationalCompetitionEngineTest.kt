@@ -34,4 +34,12 @@ class InternationalCompetitionEngineTest {
         assertEquals(setOf(setOf(1L, 4L), setOf(3L, 2L)),
             fixtures.map { setOf(it.homeNationalTeamId, it.awayNationalTeamId) }.toSet())
     }
+    @Test fun qualifyingPoolsGenerateHomeAndAwayFixtures() {
+        val fixtures = InternationalCompetitionEngine.generateQualifyingStage(
+            mapOf("CONMEBOL" to listOf(1L, 2L, 3L, 4L)), doubleRound = true
+        )
+        assertEquals(12, fixtures.size)
+        assertTrue(fixtures.all { it.stage == "QUALIFYING" })
+    }
+
 }
