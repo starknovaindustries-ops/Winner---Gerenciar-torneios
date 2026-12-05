@@ -27,13 +27,18 @@ class InternationalCompetitionRepositoryTest {
     @After fun tearDown() { database.close() }
 
     @Test fun createsGroupsAndPersistsDoubleRoundFixturesWithoutDuplicating() = runBlocking {
+        val teamIds = (1..8).map { index ->
+            database.nationalTeamDao().insertNationalTeam(
+                NationalTeam(name = "Seleção " + index, countryCode = "T" + index, confederationCode = "TEST")
+            )
+        }
         val competitionId = repository.createCompetition(
             InternationalCompetition(
                 name = "Copa de Teste", confederationCode = "CONMEBOL",
                 competitionType = "TOURNAMENT", seasonLabel = "2027",
                 doubleRoundGroupStage = true
             ),
-            mapOf("A" to listOf(1L, 2L, 3L, 4L), "B" to listOf(5L, 6L, 7L, 8L))
+            mapOf("A" to teamIds.take(4), "B" to teamIds.drop(4))
         )
         assertEquals(24, repository.generateGroupStage(competitionId))
         assertEquals(24, repository.generateGroupStage(competitionId))
