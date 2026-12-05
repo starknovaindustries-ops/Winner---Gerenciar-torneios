@@ -1,0 +1,50 @@
+{
+  "circular_infinity_league_system": {
+    "id": "circular_infinity_leagues",
+    "name": "Sistema Liga Circular Infinity",
+    "loop_type": "infinite_cycle",
+    "leagues": [
+      {
+        "id": "league_a",
+        "name": "Liga A",
+        "order": 1,
+        "promotion_count": 4,
+        "relegation_count": 4,
+        "promotes_to": "league_d",
+        "relegates_to": "league_b"
+      },
+      {
+        "id": "league_b",
+        "name": "Liga B",
+        "order": 2,
+        "promotion_count": 4,
+        "relegation_count": 4,
+        "promotes_to": "league_a",
+        "relegates_to": "league_c"
+      },
+      {
+        "id": "league_c",
+        "name": "Liga C",
+        "order": 3,
+        "promotion_count": 4,
+        "relegation_count": 4,
+        "promotes_to": "league_b",
+        "relegates_to": "league_d"
+      },
+      {
+        "id": "league_d",
+        "name": "Liga D",
+        "order": 4,
+        "promotion_count": 4,
+        "relegation_count": 4,
+        "promotes_to": "league_c",
+        "relegates_to": "league_a"
+      }
+    ],
+    "cycle_rules": {
+      "promotion_flow": ["league_d", "league_c", "league_b", "league_a", "league_d"],
+      "relegation_flow": ["league_a", "league_b", "league_c", "league_d", "league_a"],
+      "spots_per_action": 4
+    }
+  }
+}
