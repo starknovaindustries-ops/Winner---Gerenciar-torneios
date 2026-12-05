@@ -47,6 +47,9 @@ interface NationalTeamDao {
     @Query("SELECT * FROM national_team_campaigns WHERE id = :campaignId LIMIT 1")
     suspend fun getCampaign(campaignId: Long): NationalTeamCampaign?
 
+    @Query("SELECT COUNT(*) FROM national_team_callups WHERE campaignId = :campaignId")
+    suspend fun countCallups(campaignId: Long): Int
+
     @Query("SELECT * FROM national_team_callups WHERE campaignId = :campaignId ORDER BY squadStage, id")
     fun observeCallups(campaignId: Long): Flow<List<NationalTeamCallup>>
 
