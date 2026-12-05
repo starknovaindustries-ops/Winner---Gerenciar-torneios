@@ -38,6 +38,15 @@ interface NationalTeamDao {
     @Query("SELECT * FROM national_teams ORDER BY name COLLATE NOCASE")
     fun observeNationalTeams(): Flow<List<NationalTeam>>
 
+    @Query("SELECT * FROM national_teams")
+    suspend fun getAllNationalTeams(): List<NationalTeam>
+
+    @Query("SELECT * FROM national_team_campaigns")
+    suspend fun getAllCampaigns(): List<NationalTeamCampaign>
+
+    @Query("SELECT * FROM national_team_fixtures")
+    suspend fun getAllFixtures(): List<NationalTeamFixture>
+
     @Query("SELECT * FROM national_teams WHERE id = :teamId LIMIT 1")
     suspend fun getNationalTeam(teamId: Long): NationalTeam?
 
