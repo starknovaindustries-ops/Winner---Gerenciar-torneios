@@ -71,7 +71,7 @@ interface MatchDao {
     @Query("SELECT * FROM matches WHERE seasonId = :seasonId AND stage = 'REGULAR'") suspend fun regularForSeason(seasonId: Long): List<Match>
     @Insert suspend fun insert(match: Match): Long
     @Insert suspend fun insertAll(matches: List<Match>): List<Long>
-    @Query("UPDATE matches SET kickoff = :kickoff WHERE id = :matchId") suspend fun setKickoff(matchId: Long, kickoff: Long)
+    @Query("UPDATE matches SET kickoff = :kickoff WHERE id = :matchId") suspend fun setKickoff(matchId: Long, kickoff: Long?)
     @Query("UPDATE matches SET homeScore = :homeScore, awayScore = :awayScore, status = 'FINALIZADA' WHERE id = :matchId")
     suspend fun recordResult(matchId: Long, homeScore: Int, awayScore: Int)
 }
