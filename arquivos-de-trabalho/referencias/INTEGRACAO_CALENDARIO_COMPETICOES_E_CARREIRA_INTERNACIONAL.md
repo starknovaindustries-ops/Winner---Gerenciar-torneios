@@ -18,6 +18,8 @@ A integração será feita em três camadas:
 
 ## 2. Calendário global
 
+O índice inicial contempla jogos com data definida; partidas sem kickoff permanecem fora da agenda até receberem horário.
+
 ### 2.1 Fonte dos eventos
 
 As tabelas atuais continuam sendo as fontes operacionais:
