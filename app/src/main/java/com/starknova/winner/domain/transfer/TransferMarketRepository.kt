@@ -34,7 +34,9 @@ class TransferMarketRepository(private val database: WinnerDatabase) {
         require(offer.status in setOf("SUBMITTED", "UNDER_REVIEW", "COUNTER_OFFERED"))
         require(revision.revisionNumber == marketRevisionNext(revision.offerId))
         require(revision.feeAmountMinor >= 0 && revision.currencyCode == offer.currencyCode)
-        database.transferMarketDao().insertRevision(revision)
+        database.transferMarketDao().insertRevision(revision).also {
+            check(database.transferMarketDao().updateOfferStatus(revision.offerId, "COUNTER_OFFERED", revision.createdAt) == 1)
+        }
     }
 
     private suspend fun marketRevisionNext(offerId: Long): Int =
@@ -66,6 +68,9 @@ class TransferMarketRepository(private val database: WinnerDatabase) {
         require(completedAt > 0)
         require((offer.transferType == "LOAN") == (loan != null)) {
             "Acordo de empréstimo é obrigatório somente para propostas do tipo LOAN."
+        }
+        require((offer.transferType == "LOAN") == (contract == null)) {
+            "Empréstimos mantêm o contrato no clube de origem; transferências definitivas exigem novo contrato."
         }
         require(contract == null || (contract.playerId == offer.playerId && contract.teamId == offer.toTeamId))
 
