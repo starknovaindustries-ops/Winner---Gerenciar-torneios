@@ -12,7 +12,7 @@ data class Federation(@PrimaryKey(autoGenerate = true) val id: Long = 0, val nam
 data class LeagueDivision(@PrimaryKey(autoGenerate = true) val id: Long = 0, val federationId: Long, val tier: Int, val name: String, val clubsCount: Int = 10, val regularRounds: Int = 18, val promotionSpots: Int = 0, val titlePlayoffSpots: Int = 4, val relegationSpots: Int = 4, val promotionTargetTier: Int? = null, val relegationTargetTier: Int? = null, val seasonFormat: String = "double_round_robin")
 
 @Entity(tableName = "players")
-data class Player(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val position: String = "", val nationality: String = "", @ColumnInfo(defaultValue = "60") val overall: Int = 60, @ColumnInfo(defaultValue = "0") val marketValueEur: Long = 0, val pace: Int = 50, val shooting: Int = 50, val passing: Int = 50, val dribbling: Int = 50, val defending: Int = 50, val physical: Int = 50, val overallCalculated: Int? = null)
+data class Player(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val position: String = "", val nationality: String = "", @ColumnInfo(defaultValue = "60") val overall: Int = 60, @ColumnInfo(defaultValue = "0") val marketValueEur: Long = 0, val pace: Int = 50, val shooting: Int = 50, val passing: Int = 50, val dribbling: Int = 50, val defending: Int = 50, val physical: Int = 50, val overallCalculated: Int? = null, val birthDateEpochMillis: Long? = null)
 
 @Entity(tableName = "player_registrations")
 data class PlayerRegistration(@PrimaryKey(autoGenerate = true) val id: Long = 0, val playerId: Long, val teamId: Long, val startDate: Long, val endDate: Long? = null, val registrationType: String = "CONTRATO")
