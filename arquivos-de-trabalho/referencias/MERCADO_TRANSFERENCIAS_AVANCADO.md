@@ -1,7 +1,7 @@
 # WINNER — Mercado de Transferências Avançado
 **Documento vivo de arquitetura e requisitos**  
-**Versão:** 0.1 — planejamento inicial  
-**Status:** Em definição — não representa implementação concluída.
+**Versão:** 0.3 — persistência Room iniciada  
+**Status:** Em desenvolvimento — modelos de domínio, persistência Room, migração 7→8 e repositório transacional adicionados na branch de trabalho; validação CI em andamento.
 
 ## 1. Objetivo
 
@@ -244,3 +244,52 @@ O sistema deve distinguir orçamento de transferências, caixa disponível e fol
 ## 17. Limites desta versão do documento
 
 Este documento define visão, módulos e requisitos iniciais. Não afirma que essas entidades ou funcionalidades já estejam implementadas. Antes de alterar o banco, revisar o código Room atual, preservar compatibilidade e aprovar os campos definitivos. A interface permanece fora do escopo até o usuário fornecer e aprovar seu mapa.
+
+
+## 18. Implementação iniciada — versão 0.2
+
+Branch: `feature/advanced-transfer-market-foundation`.
+
+Arquivos adicionados:
+- `domain/transfer/TransferMarketModels.kt`: tipos de movimentação, status, moeda em unidades menores, parcelas, bônus, termos financeiros, proposta e termos contratuais com validações básicas.
+- `domain/transfer/TransferNegotiationPolicy.kt`: máquina de estados explícita, com transições permitidas e estados terminais.
+- `test/.../TransferNegotiationPolicyTest.kt`: testes unitários da máquina de estados, parcelas, jogador livre e validade contratual.
+- Dependência JUnit 4 adicionada para executar os testes locais.
+
+**Limites da entrega:** ainda não há tabelas Room, DAOs, migração, tela ou integração com o fluxo de transferências existente. A próxima etapa é revisar as regras de empréstimo e o modelo de contrato, depois desenhar a persistência sem duplicar o vínculo atual em `PlayerRegistration`. A compilação/testes devem ser confirmados pelo workflow do GitHub antes de considerar esta etapa validada.
+
+
+### Complemento da implementação 0.2
+
+Também foram adicionados:
+- `LoanAgreementTerms.kt`: datas do empréstimo, divisão salarial entre os clubes, taxa e opção/obrigação de compra condicionada.
+- `TransferWindowPolicy.kt`: validação determinística da janela usando instantes epoch em milissegundos e intervalo inclusivo.
+- `TransferMarketRulesTest.kt`: testes das regras de empréstimo e janela.
+
+O workflow `android-build.yml` foi ampliado para executar `gradle :app:testDebugUnitTest :app:assembleDebug`. O resultado ainda precisa ser observado no GitHub Actions.
+
+
+## 19. Persistência Room — versão 0.3
+
+Branch: `feature/advanced-transfer-market-foundation`. O esquema Room foi elevado da versão 7 para a 8 com migração incremental.
+
+### Tabelas adicionadas
+- `player_contracts`: contratos históricos, clube, vigência, salário, moeda, período, luvas, comissão e cláusula de rescisão.
+- `transfer_offers`: proposta atual, jogador, clubes, modalidade, taxa, moeda e estado.
+- `transfer_offer_revisions`: snapshots imutáveis numerados de cada proposta/contraproposta, com ator, valor, estado, mensagem e data.
+- `loan_agreements`: origem/destino, vigência, taxa, divisão salarial e opção/obrigação de compra.
+- `player_transfers.transferOfferId`: ligação opcional e única entre histórico legado e proposta que originou a movimentação. Registros antigos permanecem com valor nulo.
+
+### Consistência e conclusão
+`TransferMarketRepository` usa `RoomDatabase.withTransaction` para criar proposta + revisão inicial, registrar contrapropostas e concluir movimentações. A conclusão valida o clube atual contra `PlayerRegistration`, fecha a inscrição anterior, cria a nova inscrição, grava `PlayerTransfer`, persiste contrato/empréstimo quando fornecidos e atualiza o estado da proposta. Repetir a conclusão retorna o histórico existente em vez de duplicá-lo; falhas lançadas dentro da transação revertem o conjunto.
+
+Para taxas em moedas diferentes de EUR, o campo legado `feeEur` recebe zero, pois não há conversão cambial implementada. O valor original e a moeda permanecem na proposta.
+
+### Teste de migração
+Foi adicionado teste Android que cria uma base de teste com a estrutura antiga de `player_transfers`, executa o SQL de migração 7→8 e verifica a preservação do registro antigo e a criação das quatro tabelas novas. O workflow também foi configurado para executar testes instrumentados em emulador Android, além dos testes unitários e APK debug.
+
+### Limites desta entrega
+- Ainda não há tela/integração de interface.
+- Ainda não há processamento de parcelas, eventos financeiros, retorno automático de empréstimo ou conversão cambial.
+- Contrato é persistido quando o chamador fornece os termos aceitos; a obrigatoriedade e regras de elegibilidade serão refinadas em serviço de domínio.
+- O teste de migração verifica diretamente o script 7→8; a validação completa pelo Room e os testes de transação precisam ser confirmados pelo CI.
