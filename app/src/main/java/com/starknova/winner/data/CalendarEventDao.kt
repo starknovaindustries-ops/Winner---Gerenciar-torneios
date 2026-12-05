@@ -20,6 +20,12 @@ interface CalendarEventDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(events: List<CalendarEvent>)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(event: CalendarEvent)
+
+    @Query("DELETE FROM calendar_events WHERE sourceType = :sourceType AND sourceId = :sourceId")
+    suspend fun deleteBySource(sourceType: String, sourceId: Long): Int
+
     @Query("DELETE FROM calendar_events")
     suspend fun deleteAll()
 }
