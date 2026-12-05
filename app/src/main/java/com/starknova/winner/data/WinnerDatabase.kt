@@ -117,8 +117,9 @@ abstract class WinnerDatabase : RoomDatabase() {
         internal val MIGRATION_8_9 = object : Migration(8, 9) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE players ADD COLUMN birthDateEpochMillis INTEGER")
-                db.execSQL("CREATE TABLE IF NOT EXISTS national_teams (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, countryCode TEXT NOT NULL, confederationCode TEXT NOT NULL, logoUri TEXT, headCoachName TEXT, associationName TEXT, isPlayable INTEGER NOT NULL)")
-                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_national_teams_countryCode ON national_teams(countryCode)")
+                db.execSQL("ALTER TABLE players ADD COLUMN gender TEXT")
+                db.execSQL("CREATE TABLE IF NOT EXISTS national_teams (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, countryCode TEXT NOT NULL, teamCategory TEXT NOT NULL, confederationCode TEXT NOT NULL, logoUri TEXT, headCoachName TEXT, associationName TEXT, isPlayable INTEGER NOT NULL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_national_teams_countryCode_teamCategory ON national_teams(countryCode, teamCategory)")
                 db.execSQL("CREATE TABLE IF NOT EXISTS player_nationalities (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, playerId INTEGER NOT NULL, countryCode TEXT NOT NULL, eligibilityStatus TEXT NOT NULL, eligibilityBasis TEXT NOT NULL, sportingSwitchStatus TEXT NOT NULL, acquiredAtEpochMillis INTEGER, isPrimary INTEGER NOT NULL, sourceNote TEXT NOT NULL)")
                 db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_player_nationalities_playerId_countryCode ON player_nationalities(playerId, countryCode)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_player_nationalities_countryCode ON player_nationalities(countryCode)")
