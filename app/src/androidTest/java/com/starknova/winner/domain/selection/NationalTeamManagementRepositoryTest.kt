@@ -110,4 +110,59 @@ class NationalTeamManagementRepositoryTest {
         assertTrue(callups.all { dao.countCallupEvents(it.id) >= 3 })
         assertEquals(2, dao.countFinalSquad(campaignId))
     }
+    @Test
+    fun injuredStarterCanBeReplacedByEligibleReserveWithFullAuditTrail() = runBlocking {
+        val dao = database.nationalTeamDao()
+        val teamId = dao.insertNationalTeam(
+            NationalTeam(name = "Brasil", countryCode = "BRA", teamCategory = "MEN", confederationCode = "CONMEBOL")
+        )
+        val campaignId = repository.createCampaign(
+            NationalTeamCampaign(
+                nationalTeamId = teamId,
+                name = "Copa",
+                campaignType = "TOURNAMENT",
+                rosterLimit = 2,
+                goalkeeperLimit = 1,
+                createdAtEpochMillis = 1_000
+            )
+        )
+        val keeper = database.playerDao().insert(Player(name = "GK", position = "GK", nationality = "BRA", overall = 90, gender = "M"))
+        val starter = database.playerDao().insert(Player(name = "DEF titular", position = "DEF", nationality = "BRA", overall = 88, gender = "M"))
+        val reserve = database.playerDao().insert(Player(name = "DEF reserva", position = "DEF", nationality = "BRA", overall = 87, gender = "M"))
+        listOf(keeper, starter, reserve).forEach { id ->
+            dao.insertNationality(PlayerNationality(
+                playerId = id,
+                countryCode = "BRA",
+                eligibilityStatus = "CONFIRMED",
+                eligibilityBasis = "BIRTHPLACE",
+                sportingSwitchStatus = "NOT_REQUIRED"
+            ))
+        }
+        val recommendation = repository.generateShortlist(
+            campaignId,
+            listOf(keeper, starter, reserve),
+            NationalTeamSelectionRules(
+                countryCode = "BRA",
+                referenceDateEpochMillis = 3_000,
+                rosterLimit = 2,
+                goalkeeperLimit = 1,
+                reserveLimit = 1,
+                requiredGender = "M"
+            ),
+            3_000
+        )
+        assertEquals(listOf(reserve), recommendation.reservePlayerIds)
+        repository.confirmFinalSquad(campaignId, recommendation.selectedPlayerIds, 4_000)
+        repository.transitionCallup(campaignId, starter, "INJURED", "Lesão", 5_000)
+        repository.replaceFinalCallup(campaignId, starter, reserve, "Substituição por lesão", 6_000)
+
+        val outgoing = requireNotNull(dao.getCallup(campaignId, starter))
+        val incoming = requireNotNull(dao.getCallup(campaignId, reserve))
+        assertEquals("REPLACED", outgoing.status)
+        assertEquals(incoming.id, outgoing.replacedByCallupId)
+        assertEquals("CALLED_UP", incoming.status)
+        assertEquals("FINAL", incoming.squadStage)
+        assertEquals(2, dao.countFinalSquad(campaignId))
+    }
+
 }
