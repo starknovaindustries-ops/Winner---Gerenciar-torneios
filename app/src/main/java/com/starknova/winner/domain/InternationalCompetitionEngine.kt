@@ -44,7 +44,7 @@ object InternationalCompetitionEngine {
                         val tie = groupCode + "-G" + (round + 1) + "-M" + (i + 1)
                         result += InternationalMatchPlan("GROUP", groupCode, round + 1, home, away, tie)
                         if (doubleRound) {
-                            result += InternationalMatchPlan("GROUP", groupCode, round + rounds + 1, away, home, tie + "-R", 2)
+                            result += InternationalMatchPlan("GROUP", groupCode, round + rounds + 1, away, home, tie, 2)
                         }
                     }
                 }
