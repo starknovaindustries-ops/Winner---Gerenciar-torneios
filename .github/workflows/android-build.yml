@@ -10,6 +10,7 @@ on:
 jobs:
   assemble-debug:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -22,38 +23,51 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build debug APK
+      - name: Build debug APK and unit tests
         run: gradle :app:testDebugUnitTest :app:assembleDebug
       - name: Run Android instrumentation tests
         uses: ReactiveCircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
         with:
-          api-level: 35
+          api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -no-metrics -memory 2048 -cores 2
-          emulator-boot-timeout: 600
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot-save -no-metrics -memory 3072 -cores 2
+          emulator-boot-timeout: 900
           disable-animations: true
           script: |
             set +e
+            mkdir -p artifacts/android-instrumentation
+            capture_instrumentation_diagnostics() {
+              adb devices -l > artifacts/android-instrumentation/adb-devices.txt 2>&1 || true
+              adb logcat -b all -d -v threadtime > artifacts/android-instrumentation/logcat.txt 2>&1 || true
+              adb shell getprop > artifacts/android-instrumentation/device-properties.txt 2>&1 || true
+              adb shell pm list instrumentation > artifacts/android-instrumentation/instrumentation-packages.txt 2>&1 || true
+              adb shell dumpsys activity exit-info com.starknova.winner.test > artifacts/android-instrumentation/process-exit-info.txt 2>&1 || true
+            }
+            trap capture_instrumentation_diagnostics EXIT
+
             gradle :app:connectedDebugAndroidTest --stacktrace --info
             test_exit_code=$?
-
-            mkdir -p artifacts/android-instrumentation
-            adb devices -l > artifacts/android-instrumentation/adb-devices.txt 2>&1 || true
-            adb logcat -b all -d -v threadtime > artifacts/android-instrumentation/logcat.txt 2>&1 || true
-            adb shell getprop > artifacts/android-instrumentation/device-properties.txt 2>&1 || true
-            adb shell pm list instrumentation > artifacts/android-instrumentation/instrumentation-packages.txt 2>&1 || true
-            adb shell dumpsys activity exit-info com.starknova.winner.test > artifacts/android-instrumentation/process-exit-info.txt 2>&1 || true
-            if [ -d app/build/reports/androidTests/connected/debug ]; then
-              cp -R app/build/reports/androidTests/connected/debug artifacts/android-instrumentation/android-test-report
-            fi
-            if [ -d app/build/outputs/androidTest-results/connected ]; then
-              cp -R app/build/outputs/androidTest-results/connected artifacts/android-instrumentation/android-test-results
-            fi
             exit "$test_exit_code"
+      - name: Collect instrumentation diagnostics
+        if: always()
+        run: |
+          mkdir -p artifacts/android-instrumentation
+          adb devices -l > artifacts/android-instrumentation/adb-devices-after-run.txt 2>&1 || true
+          find "$HOME/.android/avd" -maxdepth 3 -type f \( -name "*.log" -o -name "emulator-user.ini" \) -print -exec cp --parents {} artifacts/android-instrumentation/ \; 2>/dev/null || true
+          find /tmp -maxdepth 3 -type f \( -iname "*emulator*.log" -o -iname "*qemu*.log" \) -print -exec cp --parents {} artifacts/android-instrumentation/ \; 2>/dev/null || true
+          if [ -d app/build/reports/androidTests ]; then
+            cp -R app/build/reports/androidTests artifacts/android-instrumentation/android-test-reports
+          fi
+          if [ -d app/build/outputs/androidTest-results ]; then
+            cp -R app/build/outputs/androidTest-results artifacts/android-instrumentation/android-test-results
+          fi
+          if [ -d app/build/test-results ]; then
+            cp -R app/build/test-results artifacts/android-instrumentation/unit-test-results
+          fi
       - name: Upload instrumentation diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -63,6 +77,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - name: Upload debug APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: winner-debug-apk
