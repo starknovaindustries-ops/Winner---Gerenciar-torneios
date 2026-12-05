@@ -37,6 +37,12 @@ class NationalTeamManagementRepository(private val database: WinnerDatabase) {
         require(rules.countryCode == nationalTeam.countryCode)
         require(rules.rosterLimit == campaign.rosterLimit)
         require(rules.goalkeeperLimit == campaign.goalkeeperLimit)
+        val requiredGender = when (nationalTeam.teamCategory) {
+            "MEN" -> "M"
+            "WOMEN" -> "F"
+            else -> null
+        }
+        require(rules.requiredGender == requiredGender) { "A regra de gênero precisa corresponder à categoria da seleção." }
 
         val candidates = playerIds.map { playerId ->
             val player = requireNotNull(database.playerDao().getById(playerId)) {
@@ -54,6 +60,7 @@ class NationalTeamManagementRepository(private val database: WinnerDatabase) {
                 overall = player.overallCalculated ?: player.overall,
                 birthDateEpochMillis = player.birthDateEpochMillis,
                 nationalities = nationalities,
+                gender = player.gender,
                 activeUnavailability = unavailable
             )
         }
