@@ -59,7 +59,7 @@ object InternationalCompetitionEngine {
         standings: List<GroupTeamStanding>,
         stage: String
     ): List<InternationalMatchPlan> {
-        require(stage in setOf("ROUND_OF_16", "QUARTER_FINAL", "SEMI_FINAL", "FINAL"))
+        require(stage in setOf("ROUND_OF_16", "QUARTER_FINAL", "SEMI_FINAL"))
         val groups = standings.groupBy { it.groupCode }.toSortedMap()
         require(groups.size >= 2 && groups.size % 2 == 0) {
             "A fase eliminatória exige quantidade par de grupos."
