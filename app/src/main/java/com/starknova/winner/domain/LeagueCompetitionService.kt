@@ -20,7 +20,11 @@ object LeagueCompetitionService {
             val fixtures = doubleRoundRobin(teamIds).map { (round, home, away) ->
                 Match(seasonId = seasonId, homeTeamId = home, awayTeamId = away, round = round, stage = REGULAR)
             }
-            database.matchDao().insertAll(fixtures)
+            val insertedIds = database.matchDao().insertAll(fixtures)
+            val calendar = GlobalCalendarRepository(database)
+            fixtures.zip(insertedIds).forEach { (fixture, id) ->
+                calendar.onClubMatchSaved(fixture.copy(id = id))
+            }
             fixtures.size
         }
     }
@@ -47,7 +51,11 @@ object LeagueCompetitionService {
                 Match(seasonId = seasonId, homeTeamId = top[0].teamId, awayTeamId = top[3].teamId, round = round, stage = SEMIFINAL),
                 Match(seasonId = seasonId, homeTeamId = top[1].teamId, awayTeamId = top[2].teamId, round = round, stage = SEMIFINAL)
             )
-            database.matchDao().insertAll(semis)
+            val insertedIds = database.matchDao().insertAll(semis)
+            val calendar = GlobalCalendarRepository(database)
+            semis.zip(insertedIds).forEach { (match, id) ->
+                calendar.onClubMatchSaved(match.copy(id = id))
+            }
             semis.size
         }
     }
@@ -67,7 +75,9 @@ object LeagueCompetitionService {
                 round = (semis.maxOfOrNull { it.round } ?: 19) + 1,
                 stage = FINAL
             )
-            database.matchDao().insert(finalMatch)
+            val matchId = database.matchDao().insert(finalMatch)
+            GlobalCalendarRepository(database).onClubMatchSaved(finalMatch.copy(id = matchId))
+            matchId
         }
     }
 

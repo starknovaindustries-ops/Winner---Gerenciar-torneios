@@ -13,8 +13,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         PlayerContract::class, TransferOffer::class, TransferOfferRevision::class, LoanAgreement::class,
         NationalTeam::class, PlayerNationality::class, NationalTeamCampaign::class, NationalTeamCallup::class,
         NationalTeamCallupEvent::class, PlayerAvailability::class, NationalTeamStaff::class,
-        NationalTeamFixture::class, NationalTeamAppearance::class, CalendarEvent::class],
-    version = 10,
+        NationalTeamFixture::class, NationalTeamAppearance::class, CalendarEvent::class,
+        InternationalCompetition::class, InternationalCompetitionEntry::class, InternationalCompetitionMatch::class,
+        FederationUniverseEntity::class, SportsOrganizationEntity::class,
+        OrganizationRelationshipEntity::class, LegacyFederationMapEntity::class,
+        OrganizationMembershipEntity::class, AuthorityDelegationEntity::class],
+    version = 13,
     exportSchema = false
 )
 abstract class WinnerDatabase : RoomDatabase() {
@@ -25,12 +29,20 @@ abstract class WinnerDatabase : RoomDatabase() {
     abstract fun transferMarketDao(): TransferMarketDao
     abstract fun nationalTeamDao(): NationalTeamDao
     abstract fun calendarEventDao(): CalendarEventDao
+    abstract fun internationalCompetitionDao(): InternationalCompetitionDao
+    abstract fun internationalCareerStatsDao(): InternationalCareerStatsDao
     abstract fun competitionDao(): CompetitionDao
     abstract fun seasonDao(): SeasonDao
     abstract fun competitionEntryDao(): CompetitionEntryDao
     abstract fun matchDao(): MatchDao
     abstract fun federationDao(): FederationDao
     abstract fun leagueDivisionDao(): LeagueDivisionDao
+    abstract fun federationUniverseDao(): FederationUniverseRoomDao
+    abstract fun sportsOrganizationDao(): SportsOrganizationRoomDao
+    abstract fun organizationRelationshipDao(): OrganizationRelationshipRoomDao
+    abstract fun legacyFederationMapDao(): LegacyFederationMapRoomDao
+    abstract fun organizationMembershipDao(): OrganizationMembershipRoomDao
+    abstract fun authorityDelegationDao(): AuthorityDelegationRoomDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -156,6 +168,78 @@ abstract class WinnerDatabase : RoomDatabase() {
             }
         }
 
+
+        internal val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS international_competitions (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, confederationCode TEXT NOT NULL, competitionType TEXT NOT NULL, gender TEXT NOT NULL, ageCategory TEXT NOT NULL, seasonLabel TEXT NOT NULL, teamsPerGroup INTEGER NOT NULL, qualifiersPerGroup INTEGER NOT NULL, doubleRoundGroupStage INTEGER NOT NULL, knockoutLegs INTEGER NOT NULL, hasThirdPlacePlayoff INTEGER NOT NULL, status TEXT NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_international_competitions_confederationCode ON international_competitions(confederationCode)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_international_competitions_status ON international_competitions(status)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS international_competition_entries (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, competitionId INTEGER NOT NULL, nationalTeamId INTEGER NOT NULL, groupCode TEXT NOT NULL, seed INTEGER, status TEXT NOT NULL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_international_competition_entries_competitionId_nationalTeamId ON international_competition_entries(competitionId, nationalTeamId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_international_competition_entries_competitionId_groupCode ON international_competition_entries(competitionId, groupCode)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS international_competition_matches (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, competitionId INTEGER NOT NULL, stage TEXT NOT NULL, groupCode TEXT, matchday INTEGER, homeNationalTeamId INTEGER NOT NULL, awayNationalTeamId INTEGER NOT NULL, kickoffEpochMillis INTEGER, status TEXT NOT NULL, homeGoals INTEGER, awayGoals INTEGER, homePenalties INTEGER, awayPenalties INTEGER, tieId TEXT NOT NULL, legNumber INTEGER NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_international_competition_matches_competitionId_stage_groupCode_matchday ON international_competition_matches(competitionId, stage, groupCode, matchday)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_international_competition_matches_homeNationalTeamId ON international_competition_matches(homeNationalTeamId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_international_competition_matches_awayNationalTeamId ON international_competition_matches(awayNationalTeamId)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_international_competition_matches_competitionId_tieId_legNumber ON international_competition_matches(competitionId, tieId, legNumber)")
+            }
+        }
+
+
+        internal val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS federation_universes (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, mode TEXT NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS sports_organizations (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, universeId INTEGER NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL, origin TEXT NOT NULL, countryCode TEXT, externalReference TEXT, isActive INTEGER NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_sports_organizations_universeId ON sports_organizations(universeId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_sports_organizations_externalReference ON sports_organizations(externalReference)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_sports_organizations_universeId_name ON sports_organizations(universeId, name)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS organization_relationships (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, fromOrganizationId INTEGER NOT NULL, toOrganizationId INTEGER NOT NULL, type TEXT NOT NULL, validFromEpochMillis INTEGER NOT NULL, validUntilEpochMillis INTEGER)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_organization_relationships_fromOrganizationId_type ON organization_relationships(fromOrganizationId, type)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_organization_relationships_toOrganizationId_type ON organization_relationships(toOrganizationId, type)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_organization_relationships_fromOrganizationId_toOrganizationId_type_validFromEpochMillis ON organization_relationships(fromOrganizationId, toOrganizationId, type, validFromEpochMillis)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS legacy_federation_map (legacyFederationId INTEGER NOT NULL PRIMARY KEY, organizationId INTEGER NOT NULL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_legacy_federation_map_organizationId ON legacy_federation_map(organizationId)")
+
+                // A single BOTH universe supports real references and user-created bodies.
+                db.execSQL("INSERT INTO federation_universes (id, name, mode) VALUES (1, 'WINNER Universe', 'BOTH')")
+
+                // Keep every legacy federation ID as the new organization ID.
+                // The original federations table remains untouched for backward compatibility.
+                db.execSQL("""
+                    INSERT INTO sports_organizations
+                        (id, universeId, name, type, origin, countryCode, externalReference, isActive)
+                    SELECT id, 1, name, 'OTHER', 'IMPORTED',
+                           CASE WHEN TRIM(country) = '' THEN NULL ELSE country END,
+                           NULL, 1
+                    FROM federations
+                    ORDER BY id
+                """.trimIndent())
+                db.execSQL("""
+                    INSERT INTO legacy_federation_map (legacyFederationId, organizationId)
+                    SELECT id, id FROM federations ORDER BY id
+                """.trimIndent())
+            }
+        }
+
+        internal val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Existing international competitions remain intact and initially unassigned.
+                db.execSQL("ALTER TABLE international_competitions ADD COLUMN adminOrganizationId INTEGER")
+
+                db.execSQL("CREATE TABLE IF NOT EXISTS organization_memberships (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, organizationId INTEGER NOT NULL, memberType TEXT NOT NULL, memberId INTEGER, memberCode TEXT, status TEXT NOT NULL, joinedAtEpochMillis INTEGER NOT NULL, leftAtEpochMillis INTEGER)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_organization_memberships_organizationId_memberType_memberId ON organization_memberships(organizationId, memberType, memberId)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_organization_memberships_organizationId_memberType_memberCode ON organization_memberships(organizationId, memberType, memberCode)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_organization_memberships_memberType_memberId ON organization_memberships(memberType, memberId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_organization_memberships_status ON organization_memberships(status)")
+
+                db.execSQL("CREATE TABLE IF NOT EXISTS authority_delegations (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, grantingOrganizationId INTEGER NOT NULL, receivingOrganizationId INTEGER NOT NULL, competitionId INTEGER, authorityScope TEXT NOT NULL, validFromEpochMillis INTEGER NOT NULL, validUntilEpochMillis INTEGER, status TEXT NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_authority_delegations_grantingOrganizationId ON authority_delegations(grantingOrganizationId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_authority_delegations_receivingOrganizationId ON authority_delegations(receivingOrganizationId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_authority_delegations_competitionId ON authority_delegations(competitionId)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_authority_delegations_grantingOrganizationId_receivingOrganizationId_competitionId_authorityScope_validFromEpochMillis ON authority_delegations(grantingOrganizationId, receivingOrganizationId, competitionId, authorityScope, validFromEpochMillis)")
+            }
+        }
+
         private val DEFAULT_DATA_CALLBACK = object : RoomDatabase.Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
@@ -173,7 +257,7 @@ abstract class WinnerDatabase : RoomDatabase() {
         fun getInstance(context: Context): WinnerDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(context.applicationContext, WinnerDatabase::class.java, "winner_database")
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
             }
     }
 }

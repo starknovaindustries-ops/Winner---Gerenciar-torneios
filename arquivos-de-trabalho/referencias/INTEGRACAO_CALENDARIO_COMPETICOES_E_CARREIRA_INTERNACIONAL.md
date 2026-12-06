@@ -169,3 +169,15 @@ Os serviços não terão dependência de UI. A interface consumirá Flows/DTOs p
 - Estatísticas de carreira batem com a soma das aparições e permanecem separadas por seleção/categoria.
 - Migração 9 → 10 preserva todos os dados anteriores.
 - Nenhuma alteração visual é incluída nesta etapa.
+
+## Sincronização dos fluxos existentes e teste ponta a ponta
+
+- A criação manual de partidas e o registro de placares encaminham-se por `FootballRepository`.
+- O reagendamento, a retirada de data e a exclusão de partidas atualizam/removem o evento no mesmo fluxo transacional.
+- A geração automática de jogos regulares, semifinais e final de liga também publica cada partida no índice global.
+- Fixtures de seleções devem ser gravados por `NationalTeamFixtureRepository`, que sincroniza criação, edição, cancelamento e resultado.
+- `CalendarConflictRepository` monta os participantes a partir de inscrições ativas dos clubes e convocações com estado `CALLED_UP` ou `ACCEPTED`; o motor puro calcula a interseção e a sobreposição temporal.
+- O teste instrumentado `FootballInternationalLifecycleIntegrationTest` cobre transferência definitiva, transições reais de convocação, competição e calendário internacional, conflito clube-seleção, resultados, aparição, estatísticas de carreira e reagendamento que remove o conflito.
+- Nenhuma composição visual foi alterada; somente as ações existentes de gravação de partida/placar foram redirecionadas para o repositório sincronizado.
+
+A aprovação final depende da conclusão da compilação e dos testes instrumentados no GitHub Actions.

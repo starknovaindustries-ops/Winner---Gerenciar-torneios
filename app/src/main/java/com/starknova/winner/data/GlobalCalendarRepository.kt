@@ -43,7 +43,7 @@ class GlobalCalendarRepository(
         val away = if (fixture.isHome) fixture.opponentName else nationalName
         database.calendarEventDao().upsert(CalendarEvent(
             sourceType = SOURCE_NATIONAL_FIXTURE, sourceId = fixture.id, eventType = EVENT_INTERNATIONAL_MATCH,
-            title = "$" + "{home} x $" + "{away}", startEpochMillis = fixture.kickoffEpochMillis,
+            title = "$home x $away", startEpochMillis = fixture.kickoffEpochMillis,
             venue = fixture.venue, status = fixture.status, competitionId = campaign?.competitionId,
             seasonId = campaign?.seasonId, campaignId = fixture.campaignId, nationalTeamId = fixture.nationalTeamId
         ))

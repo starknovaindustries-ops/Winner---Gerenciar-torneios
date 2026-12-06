@@ -34,6 +34,7 @@ fun WinnerHome(database: WinnerDatabase) {
     var mainTab by remember { mutableIntStateOf(0) }
     var creating by remember { mutableStateOf(false) }
     var openedCompetition by remember { mutableStateOf<Long?>(null) }
+    var showGovernance by remember { mutableStateOf(false) }
     val competitions by database.competitionDao().observeAll().collectAsState(initial = emptyList())
     val teams by database.teamDao().observeTeams().collectAsState(initial = emptyList())
     val players by database.playerDao().observeAll().collectAsState(initial = emptyList())
@@ -52,6 +53,7 @@ fun WinnerHome(database: WinnerDatabase) {
     ) {
         Surface(Modifier.fillMaxSize(), color = WinnerBackground) {
             when {
+                showGovernance -> InternationalGovernanceScreen(database = database, onBack = { showGovernance = false })
                 creating -> CompetitionWizard(
                     onBack = { creating = false },
                     onSave = { name, format, win, draw, loss ->
@@ -80,6 +82,7 @@ fun WinnerHome(database: WinnerDatabase) {
                     transfers = transfers,
                     onTab = { mainTab = it },
                     onCreate = { creating = true },
+                    onOpenGovernance = { showGovernance = true },
                     onOpenCompetition = { openedCompetition = it },
                     onAddTeam = { name, country, type ->
                         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
@@ -113,6 +116,7 @@ private fun HomeContent(
     transfers: List<PlayerTransfer>,
     onTab: (Int) -> Unit,
     onCreate: () -> Unit,
+    onOpenGovernance: () -> Unit,
     onOpenCompetition: (Long) -> Unit,
     onAddTeam: (String, String, String) -> Unit,
     onAddPlayer: (String, String, String, Int, Long) -> Unit,
@@ -146,7 +150,7 @@ private fun HomeContent(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            IconButton(onClick = { }) { Icon(Icons.Default.Settings, "Configurações", tint = Color.White, modifier = Modifier.size(30.dp)) }
+            IconButton(onClick = onOpenGovernance) { Icon(Icons.Default.AccountBalance, "Organizações", tint = WinnerYellow, modifier = Modifier.size(30.dp)) }
             Text(
                 when (selectedTab) { 0 -> "Torneios"; 1 -> "Clubes"; 2 -> "Jogadores"; else -> "Localização" },
                 fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Color.White
@@ -301,14 +305,20 @@ private fun HomeContent(
 
 @Composable
 private fun MainTab(icon: androidx.compose.ui.graphics.vector.ImageVector, selected: Boolean, label: String, onClick: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth(0.25f).fillMaxHeight().clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+    Surface(
+        modifier = Modifier.fillMaxWidth(0.25f).fillMaxHeight().padding(horizontal = 5.dp, vertical = 7.dp).clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) Color(0xFF3A3020) else Color.Transparent
     ) {
-        Icon(icon, label, tint = if (selected) WinnerYellow else Color.White, modifier = Modifier.size(29.dp))
-        Spacer(Modifier.height(7.dp))
-        Box(Modifier.fillMaxWidth().height(if (selected) 4.dp else 1.dp).background(if (selected) WinnerYellow else Color.Transparent))
+        Column(
+            Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(icon, label, tint = if (selected) WinnerYellow else WinnerMuted, modifier = Modifier.size(25.dp))
+            Spacer(Modifier.height(4.dp))
+            Text(label, color = if (selected) WinnerYellow else WinnerMuted, fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+        }
     }
 }
 

@@ -11,6 +11,9 @@ interface CalendarEventDao {
     @Query("SELECT * FROM calendar_events ORDER BY startEpochMillis, id")
     fun observeAll(): Flow<List<CalendarEvent>>
 
+    @Query("SELECT * FROM calendar_events ORDER BY startEpochMillis, id")
+    suspend fun getAll(): List<CalendarEvent>
+
     @Query("SELECT * FROM calendar_events WHERE startEpochMillis >= :fromEpochMillis AND startEpochMillis < :untilEpochMillis ORDER BY startEpochMillis, id")
     fun observeRange(fromEpochMillis: Long, untilEpochMillis: Long): Flow<List<CalendarEvent>>
 
