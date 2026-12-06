@@ -41,6 +41,8 @@ abstract class WinnerDatabase : RoomDatabase() {
     abstract fun sportsOrganizationDao(): SportsOrganizationRoomDao
     abstract fun organizationRelationshipDao(): OrganizationRelationshipRoomDao
     abstract fun legacyFederationMapDao(): LegacyFederationMapRoomDao
+    abstract fun organizationMembershipDao(): OrganizationMembershipRoomDao
+    abstract fun authorityDelegationDao(): AuthorityDelegationRoomDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
