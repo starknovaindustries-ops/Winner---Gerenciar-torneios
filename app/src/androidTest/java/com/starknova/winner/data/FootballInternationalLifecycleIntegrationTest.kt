@@ -190,7 +190,7 @@ class FootballInternationalLifecycleIntegrationTest {
         assertTrue(footballRepository.recordMatchResult(clubMatchId, 1, 0))
         val clubEvent = database.calendarEventDao().getAll().single { it.sourceType == GlobalCalendarRepository.SOURCE_CLUB_MATCH && it.sourceId == clubMatchId }
         assertEquals("FINALIZADA", clubEvent.status)
-        assertTrue(footballRepository.rescheduleMatch(clubMatchId, 500_000))
+        assertTrue(footballRepository.rescheduleMatch(clubMatchId, 50_000_000))
         assertFalse(CalendarConflictRepository(database).findConflicts().isNotEmpty())
         assertEquals(1, database.transferDao().countByOfferId(offerId))
     }
