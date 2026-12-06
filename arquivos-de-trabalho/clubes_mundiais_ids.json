@@ -1,0 +1,2910 @@
+{
+  "temporada": "2026/2026-27",
+  "total_clubes": 484,
+  "clubes": [
+    {
+      "id": 1,
+      "nome": "Flamengo",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 2,
+      "nome": "Palmeiras",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 3,
+      "nome": "Cruzeiro",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 4,
+      "nome": "Fluminense",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 5,
+      "nome": "Bahia",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 6,
+      "nome": "Athletico Paranaense",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 7,
+      "nome": "Santos",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 8,
+      "nome": "Atlético Mineiro",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 9,
+      "nome": "Red Bull Bragantino",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 10,
+      "nome": "Vasco da Gama",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 11,
+      "nome": "São Paulo",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 12,
+      "nome": "Corinthians",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 13,
+      "nome": "Botafogo",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 14,
+      "nome": "Grêmio",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 15,
+      "nome": "Internacional",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 16,
+      "nome": "Coritiba",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 17,
+      "nome": "Vitória",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 18,
+      "nome": "Mirassol",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 19,
+      "nome": "Remo",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 20,
+      "nome": "Chapecoense",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série A"
+    },
+    {
+      "id": 21,
+      "nome": "Novorizontino",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 22,
+      "nome": "Juventude",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 23,
+      "nome": "Fortaleza",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 24,
+      "nome": "Vila Nova",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 25,
+      "nome": "Criciúma",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 26,
+      "nome": "Atlético Goianiense",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 27,
+      "nome": "Sport",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 28,
+      "nome": "CRB",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 29,
+      "nome": "Goiás",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 30,
+      "nome": "Ceará",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 31,
+      "nome": "Operário-PR",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 32,
+      "nome": "São Bernardo",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 33,
+      "nome": "Botafogo-SP",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 34,
+      "nome": "Cuiabá",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 35,
+      "nome": "Athletic",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 36,
+      "nome": "Náutico",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 37,
+      "nome": "Avaí",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 38,
+      "nome": "América Mineiro",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 39,
+      "nome": "Londrina",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 40,
+      "nome": "Ponte Preta",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série B"
+    },
+    {
+      "id": 41,
+      "nome": "Maringá",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 42,
+      "nome": "Ferroviária",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 43,
+      "nome": "Santa Cruz",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 44,
+      "nome": "Inter de Limeira",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 45,
+      "nome": "Botafogo-PB",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 46,
+      "nome": "Brusque",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 47,
+      "nome": "Guarani",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 48,
+      "nome": "Paysandu",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 49,
+      "nome": "Floresta",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 50,
+      "nome": "Ypiranga de Erechim",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 51,
+      "nome": "Figueirense",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 52,
+      "nome": "Maranhão",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 53,
+      "nome": "Amazonas",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 54,
+      "nome": "Caxias",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 55,
+      "nome": "Ituano",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 56,
+      "nome": "Volta Redonda",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 57,
+      "nome": "Barra-SC",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 58,
+      "nome": "Anápolis",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 59,
+      "nome": "Itabaiana",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 60,
+      "nome": "Confiança",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série C"
+    },
+    {
+      "id": 61,
+      "nome": "Uberlândia",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 62,
+      "nome": "ASA",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 63,
+      "nome": "ABC",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 64,
+      "nome": "Gama",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 65,
+      "nome": "Goiatuba",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 66,
+      "nome": "Nacional-AM",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 67,
+      "nome": "CSA",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 68,
+      "nome": "América de Natal",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 69,
+      "nome": "Portuguesa",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 70,
+      "nome": "Retrô",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 71,
+      "nome": "Tombense",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 72,
+      "nome": "São José-RS",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 73,
+      "nome": "Brasil de Pelotas",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 74,
+      "nome": "Brasiliense",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 75,
+      "nome": "Ferroviário",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 76,
+      "nome": "Sampaio Corrêa",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 77,
+      "nome": "Joinville",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 78,
+      "nome": "XV de Piracicaba",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 79,
+      "nome": "Cianorte",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 80,
+      "nome": "Treze",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 81,
+      "nome": "Luverdense",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 82,
+      "nome": "Aparecidense",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 83,
+      "nome": "Água Santa",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 84,
+      "nome": "Manaus",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 85,
+      "nome": "Manauara",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 86,
+      "nome": "Altos",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 87,
+      "nome": "Nova Iguaçu",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 88,
+      "nome": "Portuguesa-RJ",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 89,
+      "nome": "Pouso Alegre",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 90,
+      "nome": "FC Cascavel",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 91,
+      "nome": "Marcílio Dias",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 92,
+      "nome": "Capital-DF",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 93,
+      "nome": "Ceilândia",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 94,
+      "nome": "Central",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 95,
+      "nome": "CRAC",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 96,
+      "nome": "Gazin Porto Velho",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 97,
+      "nome": "Noroeste",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 98,
+      "nome": "Velo Clube",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 99,
+      "nome": "Madureira",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 100,
+      "nome": "America",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 101,
+      "nome": "Moto Club",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 102,
+      "nome": "Sergipe",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 103,
+      "nome": "Sousa",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 104,
+      "nome": "São Luiz",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 105,
+      "nome": "Rio Branco-ES",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 106,
+      "nome": "Tuna Luso",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 107,
+      "nome": "Águia de Marabá",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 108,
+      "nome": "Atlético Cearense",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 109,
+      "nome": "Atlético de Alagoinhas",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 110,
+      "nome": "Azuriz",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 111,
+      "nome": "Betim Futebol",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 112,
+      "nome": "Democrata GV",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 113,
+      "nome": "Fluminense-PI",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 114,
+      "nome": "Guarany de Bagé",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 115,
+      "nome": "Iguatu",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 116,
+      "nome": "Imperatriz",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 117,
+      "nome": "Jacuipense",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 118,
+      "nome": "Juazeirense",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 119,
+      "nome": "Lagarto",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 120,
+      "nome": "Maricá",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 121,
+      "nome": "Mixto",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 122,
+      "nome": "Operário-MS",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 123,
+      "nome": "Operário VG",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 124,
+      "nome": "Sampaio Corrêa-RJ",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 125,
+      "nome": "São Joseense",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 126,
+      "nome": "Tocantinópolis",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 127,
+      "nome": "União Rondonópolis",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 128,
+      "nome": "ABECAT",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 129,
+      "nome": "Araguaína",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 130,
+      "nome": "Blumenau",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 131,
+      "nome": "CSE",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 132,
+      "nome": "Decisão Goiana",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 133,
+      "nome": "Galvez",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 134,
+      "nome": "Guaporé",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 135,
+      "nome": "Humaitá",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 136,
+      "nome": "IAPE",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 137,
+      "nome": "Independência",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 138,
+      "nome": "Inhumas",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 139,
+      "nome": "Ivinhema",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 140,
+      "nome": "Laguna",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 141,
+      "nome": "Maguary",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 142,
+      "nome": "Maracanã-CE",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 143,
+      "nome": "Parnahyba",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 144,
+      "nome": "Piauí",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 145,
+      "nome": "Porto-BA",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 146,
+      "nome": "Primavera-MT",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 147,
+      "nome": "Real Noroeste",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 148,
+      "nome": "Santa Catarina",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 149,
+      "nome": "São Raimundo-RR",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 150,
+      "nome": "Serra Branca",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 151,
+      "nome": "Tirol",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 152,
+      "nome": "Trem",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 153,
+      "nome": "Vitória-ES",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 154,
+      "nome": "GAS",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 155,
+      "nome": "Monte Roraima",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 156,
+      "nome": "Oratório",
+      "pais": "Brasil",
+      "liga": "Brasileirão Série D"
+    },
+    {
+      "id": 157,
+      "nome": "Angers",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 158,
+      "nome": "Auxerre",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 159,
+      "nome": "Brest",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 160,
+      "nome": "Le Havre",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 161,
+      "nome": "Le Mans",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 162,
+      "nome": "Lens",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 163,
+      "nome": "Lille",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 164,
+      "nome": "Lorient",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 165,
+      "nome": "Lyon",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 166,
+      "nome": "Marseille",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 167,
+      "nome": "Monaco",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 168,
+      "nome": "Nice",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 169,
+      "nome": "Paris FC",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 170,
+      "nome": "Paris Saint-Germain",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 171,
+      "nome": "Rennes",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 172,
+      "nome": "Strasbourg",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 173,
+      "nome": "Toulouse",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 174,
+      "nome": "Troyes",
+      "pais": "França",
+      "liga": "Ligue 1"
+    },
+    {
+      "id": 175,
+      "nome": "ADO Den Haag",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 176,
+      "nome": "Ajax",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 177,
+      "nome": "AZ Alkmaar",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 178,
+      "nome": "Cambuur",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 179,
+      "nome": "Excelsior",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 180,
+      "nome": "Feyenoord",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 181,
+      "nome": "Fortuna Sittard",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 182,
+      "nome": "Go Ahead Eagles",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 183,
+      "nome": "Groningen",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 184,
+      "nome": "Heerenveen",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 185,
+      "nome": "NEC Nijmegen",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 186,
+      "nome": "PEC Zwolle",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 187,
+      "nome": "PSV Eindhoven",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 188,
+      "nome": "Sparta Rotterdam",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 189,
+      "nome": "Telstar",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 190,
+      "nome": "Twente",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 191,
+      "nome": "Utrecht",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 192,
+      "nome": "Willem II",
+      "pais": "Países Baixos",
+      "liga": "Eredivisie"
+    },
+    {
+      "id": 193,
+      "nome": "Académico de Viseu",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 194,
+      "nome": "Alverca",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 195,
+      "nome": "Arouca",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 196,
+      "nome": "Benfica",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 197,
+      "nome": "Braga",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 198,
+      "nome": "Casa Pia",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 199,
+      "nome": "Estoril Praia",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 200,
+      "nome": "Estrela da Amadora",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 201,
+      "nome": "Famalicão",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 202,
+      "nome": "Gil Vicente",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 203,
+      "nome": "Marítimo",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 204,
+      "nome": "Moreirense",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 205,
+      "nome": "Nacional",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 206,
+      "nome": "Porto",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 207,
+      "nome": "Rio Ave",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 208,
+      "nome": "Santa Clara",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 209,
+      "nome": "Sporting CP",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 210,
+      "nome": "Vitória de Guimarães",
+      "pais": "Portugal",
+      "liga": "Primeira Liga"
+    },
+    {
+      "id": 211,
+      "nome": "Atalanta",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 212,
+      "nome": "Bologna",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 213,
+      "nome": "Cagliari",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 214,
+      "nome": "Como",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 215,
+      "nome": "Fiorentina",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 216,
+      "nome": "Frosinone",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 217,
+      "nome": "Genoa",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 218,
+      "nome": "Inter de Milão",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 219,
+      "nome": "Juventus",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 220,
+      "nome": "Lazio",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 221,
+      "nome": "Lecce",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 222,
+      "nome": "Milan",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 223,
+      "nome": "Monza",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 224,
+      "nome": "Napoli",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 225,
+      "nome": "Parma",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 226,
+      "nome": "Roma",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 227,
+      "nome": "Sassuolo",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 228,
+      "nome": "Torino",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 229,
+      "nome": "Udinese",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 230,
+      "nome": "Venezia",
+      "pais": "Itália",
+      "liga": "Serie A"
+    },
+    {
+      "id": 231,
+      "nome": "Atlético Ottawa",
+      "pais": "Canadá",
+      "liga": "Canadian Premier League"
+    },
+    {
+      "id": 232,
+      "nome": "Cavalry FC",
+      "pais": "Canadá",
+      "liga": "Canadian Premier League"
+    },
+    {
+      "id": 233,
+      "nome": "FC Supra du Québec",
+      "pais": "Canadá",
+      "liga": "Canadian Premier League"
+    },
+    {
+      "id": 234,
+      "nome": "Forge FC",
+      "pais": "Canadá",
+      "liga": "Canadian Premier League"
+    },
+    {
+      "id": 235,
+      "nome": "HFX Wanderers",
+      "pais": "Canadá",
+      "liga": "Canadian Premier League"
+    },
+    {
+      "id": 236,
+      "nome": "Pacific FC",
+      "pais": "Canadá",
+      "liga": "Canadian Premier League"
+    },
+    {
+      "id": 237,
+      "nome": "Vancouver FC",
+      "pais": "Canadá",
+      "liga": "Canadian Premier League"
+    },
+    {
+      "id": 238,
+      "nome": "York United",
+      "pais": "Canadá",
+      "liga": "Canadian Premier League"
+    },
+    {
+      "id": 239,
+      "nome": "América",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 240,
+      "nome": "Atlante",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 241,
+      "nome": "Atlas",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 242,
+      "nome": "Atlético San Luis",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 243,
+      "nome": "Cruz Azul",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 244,
+      "nome": "Guadalajara",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 245,
+      "nome": "Juárez",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 246,
+      "nome": "León",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 247,
+      "nome": "Monterrey",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 248,
+      "nome": "Necaxa",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 249,
+      "nome": "Pachuca",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 250,
+      "nome": "Puebla",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 251,
+      "nome": "Pumas UNAM",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 252,
+      "nome": "Querétaro",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 253,
+      "nome": "Santos Laguna",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 254,
+      "nome": "Tigres UANL",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 255,
+      "nome": "Tijuana",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 256,
+      "nome": "Toluca",
+      "pais": "México",
+      "liga": "Liga MX"
+    },
+    {
+      "id": 257,
+      "nome": "Albion",
+      "pais": "Uruguai",
+      "liga": "Primera División"
+    },
+    {
+      "id": 258,
+      "nome": "Boston River",
+      "pais": "Uruguai",
+      "liga": "Primera División"
+    },
+    {
+      "id": 259,
+      "nome": "Central Español",
+      "pais": "Uruguai",
+      "liga": "Primera División"
+    },
+    {
+      "id": 260,
+      "nome": "Cerro",
+      "pais": "Uruguai",
+      "liga": "Primera División"
+    },
+    {
+      "id": 261,
+      "nome": "Cerro Largo",
+      "pais": "Uruguai",
+      "liga": "Primera División"
+    },
+    {
+      "id": 262,
+      "nome": "Danubio",
+      "pais": "Uruguai",
+      "liga": "Primera División"
+    },
+    {
+      "id": 263,
+      "nome": "Defensor Sporting",
+      "pais": "Uruguai",
+      "liga": "Primera División"
+    },
+    {
+      "id": 264,
+      "nome": "Deportivo Maldonado",
+      "pais": "Uruguai",
+      "liga": "Primera División"
+    },
+    {
+      "id": 265,
+      "nome": "Juventud",
+      "pais": "Uruguai",
+      "liga": "Primera División"
+    },
+    {
+      "id": 266,
+      "nome": "Liverpool",
+      "pais": "Uruguai",
+      "liga": "Primera División"
+    },
+    {
+      "id": 267,
+      "nome": "Montevideo City Torque",
+      "pais": "Uruguai",
+      "liga": "Primera División"
+    },
+    {
+      "id": 268,
+      "nome": "Montevideo Wanderers",
+      "pais": "Uruguai",
+      "liga": "Primera División"
+    },
+    {
+      "id": 269,
+      "nome": "Nacional",
+      "pais": "Uruguai",
+      "liga": "Primera División"
+    },
+    {
+      "id": 270,
+      "nome": "Peñarol",
+      "pais": "Uruguai",
+      "liga": "Primera División"
+    },
+    {
+      "id": 271,
+      "nome": "Progreso",
+      "pais": "Uruguai",
+      "liga": "Primera División"
+    },
+    {
+      "id": 272,
+      "nome": "Racing",
+      "pais": "Uruguai",
+      "liga": "Primera División"
+    },
+    {
+      "id": 273,
+      "nome": "Aldosivi",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 274,
+      "nome": "Argentinos Juniors",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 275,
+      "nome": "Atlético Tucumán",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 276,
+      "nome": "Banfield",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 277,
+      "nome": "Barracas Central",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 278,
+      "nome": "Belgrano",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 279,
+      "nome": "Boca Juniors",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 280,
+      "nome": "Central Córdoba",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 281,
+      "nome": "Defensa y Justicia",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 282,
+      "nome": "Deportivo Riestra",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 283,
+      "nome": "Estudiantes de La Plata",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 284,
+      "nome": "Estudiantes de Río Cuarto",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 285,
+      "nome": "Gimnasia La Plata",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 286,
+      "nome": "Gimnasia de Mendoza",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 287,
+      "nome": "Huracán",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 288,
+      "nome": "Independiente",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 289,
+      "nome": "Independiente Rivadavia",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 290,
+      "nome": "Instituto",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 291,
+      "nome": "Lanús",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 292,
+      "nome": "Newell's Old Boys",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 293,
+      "nome": "Platense",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 294,
+      "nome": "Racing Club",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 295,
+      "nome": "River Plate",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 296,
+      "nome": "Rosario Central",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 297,
+      "nome": "San Lorenzo",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 298,
+      "nome": "Sarmiento",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 299,
+      "nome": "Talleres",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 300,
+      "nome": "Tigre",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 301,
+      "nome": "Unión",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 302,
+      "nome": "Vélez Sarsfield",
+      "pais": "Argentina",
+      "liga": "Liga Profesional"
+    },
+    {
+      "id": 303,
+      "nome": "Audax Italiano",
+      "pais": "Chile",
+      "liga": "Primera División"
+    },
+    {
+      "id": 304,
+      "nome": "Cobresal",
+      "pais": "Chile",
+      "liga": "Primera División"
+    },
+    {
+      "id": 305,
+      "nome": "Colo-Colo",
+      "pais": "Chile",
+      "liga": "Primera División"
+    },
+    {
+      "id": 306,
+      "nome": "Coquimbo Unido",
+      "pais": "Chile",
+      "liga": "Primera División"
+    },
+    {
+      "id": 307,
+      "nome": "Deportes Concepción",
+      "pais": "Chile",
+      "liga": "Primera División"
+    },
+    {
+      "id": 308,
+      "nome": "Deportes La Serena",
+      "pais": "Chile",
+      "liga": "Primera División"
+    },
+    {
+      "id": 309,
+      "nome": "Deportes Limache",
+      "pais": "Chile",
+      "liga": "Primera División"
+    },
+    {
+      "id": 310,
+      "nome": "Everton",
+      "pais": "Chile",
+      "liga": "Primera División"
+    },
+    {
+      "id": 311,
+      "nome": "Huachipato",
+      "pais": "Chile",
+      "liga": "Primera División"
+    },
+    {
+      "id": 312,
+      "nome": "Ñublense",
+      "pais": "Chile",
+      "liga": "Primera División"
+    },
+    {
+      "id": 313,
+      "nome": "O'Higgins",
+      "pais": "Chile",
+      "liga": "Primera División"
+    },
+    {
+      "id": 314,
+      "nome": "Palestino",
+      "pais": "Chile",
+      "liga": "Primera División"
+    },
+    {
+      "id": 315,
+      "nome": "Unión La Calera",
+      "pais": "Chile",
+      "liga": "Primera División"
+    },
+    {
+      "id": 316,
+      "nome": "Universidad Católica",
+      "pais": "Chile",
+      "liga": "Primera División"
+    },
+    {
+      "id": 317,
+      "nome": "Universidad de Chile",
+      "pais": "Chile",
+      "liga": "Primera División"
+    },
+    {
+      "id": 318,
+      "nome": "Universidad de Concepción",
+      "pais": "Chile",
+      "liga": "Primera División"
+    },
+    {
+      "id": 319,
+      "nome": "Águilas Doradas",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 320,
+      "nome": "Alianza",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 321,
+      "nome": "América de Cali",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 322,
+      "nome": "Atlético Bucaramanga",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 323,
+      "nome": "Atlético Nacional",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 324,
+      "nome": "Boyacá Chicó",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 325,
+      "nome": "Cúcuta Deportivo",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 326,
+      "nome": "Deportes Tolima",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 327,
+      "nome": "Deportivo Cali",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 328,
+      "nome": "Deportivo Pasto",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 329,
+      "nome": "Deportivo Pereira",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 330,
+      "nome": "Fortaleza CEIF",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 331,
+      "nome": "Independiente Medellín",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 332,
+      "nome": "Internacional de Bogotá",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 333,
+      "nome": "Jaguares",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 334,
+      "nome": "Junior",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 335,
+      "nome": "Llaneros",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 336,
+      "nome": "Millonarios",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 337,
+      "nome": "Once Caldas",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 338,
+      "nome": "Santa Fe",
+      "pais": "Colômbia",
+      "liga": "Categoría Primera A"
+    },
+    {
+      "id": 339,
+      "nome": "Aigle Royal de la Menoua",
+      "pais": "Camarões",
+      "liga": "Elite One"
+    },
+    {
+      "id": 340,
+      "nome": "Aigle Royal du Moungo",
+      "pais": "Camarões",
+      "liga": "Elite One"
+    },
+    {
+      "id": 341,
+      "nome": "AS Fortuna de Mfou",
+      "pais": "Camarões",
+      "liga": "Elite One"
+    },
+    {
+      "id": 342,
+      "nome": "Canon Yaoundé",
+      "pais": "Camarões",
+      "liga": "Elite One"
+    },
+    {
+      "id": 343,
+      "nome": "Colombe Sportive",
+      "pais": "Camarões",
+      "liga": "Elite One"
+    },
+    {
+      "id": 344,
+      "nome": "Coton Sport",
+      "pais": "Camarões",
+      "liga": "Elite One"
+    },
+    {
+      "id": 345,
+      "nome": "Dynamo de Douala",
+      "pais": "Camarões",
+      "liga": "Elite One"
+    },
+    {
+      "id": 346,
+      "nome": "Fauve Azur Elite",
+      "pais": "Camarões",
+      "liga": "Elite One"
+    },
+    {
+      "id": 347,
+      "nome": "Gazelle FA",
+      "pais": "Camarões",
+      "liga": "Elite One"
+    },
+    {
+      "id": 348,
+      "nome": "Panthère du Ndé",
+      "pais": "Camarões",
+      "liga": "Elite One"
+    },
+    {
+      "id": 349,
+      "nome": "PWD Bamenda",
+      "pais": "Camarões",
+      "liga": "Elite One"
+    },
+    {
+      "id": 350,
+      "nome": "Stade Renard",
+      "pais": "Camarões",
+      "liga": "Elite One"
+    },
+    {
+      "id": 351,
+      "nome": "Unisport du Haut-Nkam",
+      "pais": "Camarões",
+      "liga": "Elite One"
+    },
+    {
+      "id": 352,
+      "nome": "Victoria United",
+      "pais": "Camarões",
+      "liga": "Elite One"
+    },
+    {
+      "id": 353,
+      "nome": "Athletic Club",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 354,
+      "nome": "Atlético de Madrid",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 355,
+      "nome": "Barcelona",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 356,
+      "nome": "Celta de Vigo",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 357,
+      "nome": "Deportivo Alavés",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 358,
+      "nome": "Deportivo La Coruña",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 359,
+      "nome": "Elche",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 360,
+      "nome": "Espanyol",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 361,
+      "nome": "Getafe",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 362,
+      "nome": "Levante",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 363,
+      "nome": "Málaga",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 364,
+      "nome": "Osasuna",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 365,
+      "nome": "Racing Santander",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 366,
+      "nome": "Rayo Vallecano",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 367,
+      "nome": "Real Betis",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 368,
+      "nome": "Real Madrid",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 369,
+      "nome": "Real Sociedad",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 370,
+      "nome": "Sevilla",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 371,
+      "nome": "Valencia",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 372,
+      "nome": "Villarreal",
+      "pais": "Espanha",
+      "liga": "La Liga"
+    },
+    {
+      "id": 373,
+      "nome": "Augsburg",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 374,
+      "nome": "Bayer Leverkusen",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 375,
+      "nome": "Bayern de Munique",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 376,
+      "nome": "Borussia Dortmund",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 377,
+      "nome": "Borussia Mönchengladbach",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 378,
+      "nome": "Colônia",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 379,
+      "nome": "Eintracht Frankfurt",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 380,
+      "nome": "Elversberg",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 381,
+      "nome": "Freiburg",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 382,
+      "nome": "Hamburgo",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 383,
+      "nome": "Hoffenheim",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 384,
+      "nome": "Mainz 05",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 385,
+      "nome": "Paderborn",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 386,
+      "nome": "RB Leipzig",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 387,
+      "nome": "Schalke 04",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 388,
+      "nome": "Stuttgart",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 389,
+      "nome": "Union Berlin",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 390,
+      "nome": "Werder Bremen",
+      "pais": "Alemanha",
+      "liga": "Bundesliga"
+    },
+    {
+      "id": 391,
+      "nome": "Avispa Fukuoka",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 392,
+      "nome": "Cerezo Osaka",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 393,
+      "nome": "Fagiano Okayama",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 394,
+      "nome": "FC Machida Zelvia",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 395,
+      "nome": "FC Tokyo",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 396,
+      "nome": "Gamba Osaka",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 397,
+      "nome": "JEF United Chiba",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 398,
+      "nome": "Kashima Antlers",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 399,
+      "nome": "Kashiwa Reysol",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 400,
+      "nome": "Kawasaki Frontale",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 401,
+      "nome": "Kyoto Sanga",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 402,
+      "nome": "Mito HollyHock",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 403,
+      "nome": "Nagoya Grampus",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 404,
+      "nome": "Sanfrecce Hiroshima",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 405,
+      "nome": "Shimizu S-Pulse",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 406,
+      "nome": "Tokyo Verdy",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 407,
+      "nome": "Urawa Red Diamonds",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 408,
+      "nome": "V-Varen Nagasaki",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 409,
+      "nome": "Vissel Kobe",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 410,
+      "nome": "Yokohama F. Marinos",
+      "pais": "Japão",
+      "liga": "J1 League"
+    },
+    {
+      "id": 411,
+      "nome": "Atlanta United",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 412,
+      "nome": "Austin FC",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 413,
+      "nome": "CF Montréal",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 414,
+      "nome": "Charlotte FC",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 415,
+      "nome": "Chicago Fire",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 416,
+      "nome": "Colorado Rapids",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 417,
+      "nome": "Columbus Crew",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 418,
+      "nome": "D.C. United",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 419,
+      "nome": "FC Cincinnati",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 420,
+      "nome": "FC Dallas",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 421,
+      "nome": "Houston Dynamo",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 422,
+      "nome": "Inter Miami",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 423,
+      "nome": "LA Galaxy",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 424,
+      "nome": "Los Angeles FC",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 425,
+      "nome": "Minnesota United",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 426,
+      "nome": "Nashville SC",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 427,
+      "nome": "New England Revolution",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 428,
+      "nome": "New York City FC",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 429,
+      "nome": "New York Red Bulls",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 430,
+      "nome": "Orlando City",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 431,
+      "nome": "Philadelphia Union",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 432,
+      "nome": "Portland Timbers",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 433,
+      "nome": "Real Salt Lake",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 434,
+      "nome": "San Diego FC",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 435,
+      "nome": "San Jose Earthquakes",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 436,
+      "nome": "Seattle Sounders",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 437,
+      "nome": "Sporting Kansas City",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 438,
+      "nome": "St. Louis City",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 439,
+      "nome": "Toronto FC",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 440,
+      "nome": "Vancouver Whitecaps",
+      "pais": "Estados Unidos",
+      "liga": "Major League Soccer"
+    },
+    {
+      "id": 441,
+      "nome": "Arsenal",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 442,
+      "nome": "Aston Villa",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 443,
+      "nome": "Bournemouth",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 444,
+      "nome": "Brentford",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 445,
+      "nome": "Brighton & Hove Albion",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 446,
+      "nome": "Chelsea",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 447,
+      "nome": "Coventry City",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 448,
+      "nome": "Crystal Palace",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 449,
+      "nome": "Everton",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 450,
+      "nome": "Fulham",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 451,
+      "nome": "Hull City",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 452,
+      "nome": "Ipswich Town",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 453,
+      "nome": "Leeds United",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 454,
+      "nome": "Liverpool",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 455,
+      "nome": "Manchester City",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 456,
+      "nome": "Manchester United",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 457,
+      "nome": "Newcastle United",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 458,
+      "nome": "Nottingham Forest",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 459,
+      "nome": "Sunderland",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 460,
+      "nome": "Tottenham Hotspur",
+      "pais": "Inglaterra",
+      "liga": "Premier League"
+    },
+    {
+      "id": 461,
+      "nome": "Basel",
+      "pais": "Suíça",
+      "liga": "Swiss Super League"
+    },
+    {
+      "id": 462,
+      "nome": "Grasshopper",
+      "pais": "Suíça",
+      "liga": "Swiss Super League"
+    },
+    {
+      "id": 463,
+      "nome": "Lausanne-Sport",
+      "pais": "Suíça",
+      "liga": "Swiss Super League"
+    },
+    {
+      "id": 464,
+      "nome": "Lugano",
+      "pais": "Suíça",
+      "liga": "Swiss Super League"
+    },
+    {
+      "id": 465,
+      "nome": "Luzern",
+      "pais": "Suíça",
+      "liga": "Swiss Super League"
+    },
+    {
+      "id": 466,
+      "nome": "Servette",
+      "pais": "Suíça",
+      "liga": "Swiss Super League"
+    },
+    {
+      "id": 467,
+      "nome": "Sion",
+      "pais": "Suíça",
+      "liga": "Swiss Super League"
+    },
+    {
+      "id": 468,
+      "nome": "St. Gallen",
+      "pais": "Suíça",
+      "liga": "Swiss Super League"
+    },
+    {
+      "id": 469,
+      "nome": "Thun",
+      "pais": "Suíça",
+      "liga": "Swiss Super League"
+    },
+    {
+      "id": 470,
+      "nome": "Vaduz",
+      "pais": "Suíça",
+      "liga": "Swiss Super League"
+    },
+    {
+      "id": 471,
+      "nome": "Young Boys",
+      "pais": "Suíça",
+      "liga": "Swiss Super League"
+    },
+    {
+      "id": 472,
+      "nome": "Zürich",
+      "pais": "Suíça",
+      "liga": "Swiss Super League"
+    },
+    {
+      "id": 473,
+      "nome": "Caledonia AIA",
+      "pais": "Trinidad e Tobago",
+      "liga": "TT Premier Football League"
+    },
+    {
+      "id": 474,
+      "nome": "Central FC",
+      "pais": "Trinidad e Tobago",
+      "liga": "TT Premier Football League"
+    },
+    {
+      "id": 475,
+      "nome": "Club Sando",
+      "pais": "Trinidad e Tobago",
+      "liga": "TT Premier Football League"
+    },
+    {
+      "id": 476,
+      "nome": "Cunupia FC",
+      "pais": "Trinidad e Tobago",
+      "liga": "TT Premier Football League"
+    },
+    {
+      "id": 477,
+      "nome": "Defence Force",
+      "pais": "Trinidad e Tobago",
+      "liga": "TT Premier Football League"
+    },
+    {
+      "id": 478,
+      "nome": "North East Stars",
+      "pais": "Trinidad e Tobago",
+      "liga": "TT Premier Football League"
+    },
+    {
+      "id": 479,
+      "nome": "Point Fortin Civic",
+      "pais": "Trinidad e Tobago",
+      "liga": "TT Premier Football League"
+    },
+    {
+      "id": 480,
+      "nome": "Police FC",
+      "pais": "Trinidad e Tobago",
+      "liga": "TT Premier Football League"
+    },
+    {
+      "id": 481,
+      "nome": "Prison Service",
+      "pais": "Trinidad e Tobago",
+      "liga": "TT Premier Football League"
+    },
+    {
+      "id": 482,
+      "nome": "San Juan Jabloteh",
+      "pais": "Trinidad e Tobago",
+      "liga": "TT Premier Football League"
+    },
+    {
+      "id": 483,
+      "nome": "St. Ann's Rangers",
+      "pais": "Trinidad e Tobago",
+      "liga": "TT Premier Football League"
+    },
+    {
+      "id": 484,
+      "nome": "Tobago FC Phoenix 1976",
+      "pais": "Trinidad e Tobago",
+      "liga": "TT Premier Football League"
+    }
+  ]
+}
