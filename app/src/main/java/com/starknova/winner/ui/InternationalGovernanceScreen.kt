@@ -53,6 +53,8 @@ fun InternationalGovernanceScreen(database: WinnerDatabase, onBack: () -> Unit) 
     var orgType by remember { mutableStateOf("CONFEDERATION") }
     var countryCode by remember { mutableStateOf("") }
     var selectedOrg by remember { mutableStateOf<Long?>(null) }
+    var parentOrganization by remember { mutableStateOf<Long?>(null) }
+    var childOrganization by remember { mutableStateOf<Long?>(null) }
     var memberCountry by remember { mutableStateOf("") }
     var competitionName by remember { mutableStateOf("") }
     var competitionCode by remember { mutableStateOf("GLOBAL") }
@@ -139,6 +141,37 @@ fun InternationalGovernanceScreen(database: WinnerDatabase, onBack: () -> Unit) 
                     }
                 }
             }
+
+            HorizontalDivider()
+            Text("Hierarquia organizacional", style = MaterialTheme.typography.titleLarge)
+            Text("Relacione uma entidade mundial, confederação continental ou associação nacional.")
+            organizations.forEach { org ->
+                FilterChip(selected = parentOrganization == org.id, onClick = { parentOrganization = org.id }, label = { Text("Superior: ${org.name}") })
+            }
+            organizations.filter { it.id != parentOrganization }.forEach { org ->
+                FilterChip(selected = childOrganization == org.id, onClick = { childOrganization = org.id }, label = { Text("Entidade vinculada: ${org.name}") })
+            }
+            Button(
+                onClick = {
+                    val parent = parentOrganization
+                    val child = childOrganization
+                    if (parent != null && child != null) scope.launch {
+                        try {
+                            database.organizationRelationshipDao().insert(
+                                OrganizationRelationshipEntity(
+                                    fromOrganizationId = parent,
+                                    toOrganizationId = child,
+                                    type = "GOVERNS",
+                                    validFromEpochMillis = System.currentTimeMillis(),
+                                    validUntilEpochMillis = null
+                                )
+                            )
+                            message = "Relação organizacional registrada."
+                        } catch (error: Exception) { message = error.message ?: "Falha ao criar relação." }
+                    }
+                },
+                enabled = parentOrganization != null && childOrganization != null && parentOrganization != childOrganization
+            ) { Text("Vincular entidades") }
 
             HorizontalDivider()
             Text("Filiação de país", style = MaterialTheme.typography.titleLarge)
