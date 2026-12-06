@@ -35,8 +35,8 @@ class CreateSportsOrganizationUseCase(private val repository: FederationReposito
                 name = name,
                 type = command.type,
                 origin = command.origin,
-                countryCode = command.countryCode?.trim()?.uppercase()?.ifEmpty { null },
-                externalReference = command.externalReference?.trim()?.ifEmpty { null }
+                countryCode = command.countryCode?.trim()?.uppercase()?.takeIf { it.isNotEmpty() },
+                externalReference = command.externalReference?.trim()?.takeIf { it.isNotEmpty() }
             )
         )
     }
