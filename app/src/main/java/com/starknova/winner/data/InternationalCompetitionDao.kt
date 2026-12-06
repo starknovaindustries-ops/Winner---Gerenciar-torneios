@@ -17,6 +17,9 @@ interface InternationalCompetitionDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertMatches(matches: List<InternationalCompetitionMatch>)
 
+    @Query("SELECT * FROM international_competitions ORDER BY name COLLATE NOCASE")
+    fun observeCompetitions(): Flow<List<InternationalCompetition>>
+
     @Query("SELECT * FROM international_competitions WHERE id = :competitionId LIMIT 1")
     suspend fun getCompetition(competitionId: Long): InternationalCompetition?
 
