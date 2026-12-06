@@ -235,7 +235,7 @@ abstract class WinnerDatabase : RoomDatabase() {
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_authority_delegations_grantingOrganizationId ON authority_delegations(grantingOrganizationId)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_authority_delegations_receivingOrganizationId ON authority_delegations(receivingOrganizationId)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_authority_delegations_competitionId ON authority_delegations(competitionId)")
-                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_authority_delegations_granting_receiving_competition_scope_start ON authority_delegations(grantingOrganizationId, receivingOrganizationId, competitionId, authorityScope, validFromEpochMillis)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_authority_delegations_grantingOrganizationId_receivingOrganizationId_competitionId_authorityScope_validFromEpochMillis ON authority_delegations(grantingOrganizationId, receivingOrganizationId, competitionId, authorityScope, validFromEpochMillis)")
             }
         }
 
