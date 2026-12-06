@@ -277,3 +277,28 @@ Fase E — Universo avançado:
 - Se rankings afetam sorteios, reputação ou vagas continentais.
 
 Essas opções são políticas do universo e não constantes globais do aplicativo.
+
+
+## Room persistence — schema version 12
+
+The federation foundation is persisted independently from the legacy `federations` table:
+
+- `federation_universes`: universe identity and mode (`REAL`, `CUSTOM`, `BOTH`).
+- `sports_organizations`: user-created or imported international, continental, national, regional and competition organizations.
+- `organization_relationships`: typed, time-bounded links between organizations.
+- `legacy_federation_map`: stable one-to-one mapping from each legacy federation ID to its new organization ID.
+
+### Migration 11 → 12 guarantees
+
+- Creates the initial `WINNER Universe` in `BOTH` mode.
+- Copies every existing federation to an organization, preserving the legacy numeric ID as the new organization ID.
+- Creates one mapping row per legacy federation.
+- Does not update, rename, delete or rebuild `federations`, `league_divisions`, `competitions`, `seasons` or their references.
+- Leaves the new relationship table empty; no hierarchy is guessed during migration.
+- The original logo and default flags remain intact on the legacy row.
+
+The migration is registered after 10 → 11 and is covered by instrumented tests for ID/data preservation and transaction rollback.
+
+### Independent international organizations
+
+There is no hard-coded FIFA singleton or one-world-body restriction. The domain permits multiple independent `WORLD_BODY` organizations in the same `BOTH` universe. Names such as FIFA, FIFB and FIFAL are examples that can be created as separate records; they are not seeded automatically and do not receive an implied hierarchy. Any subordination, membership, recognition or cooperation must be explicitly configured.
