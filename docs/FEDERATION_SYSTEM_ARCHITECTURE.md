@@ -302,3 +302,24 @@ The migration is registered after 10 → 11 and is covered by instrumented tests
 ### Independent international organizations
 
 There is no hard-coded FIFA singleton or one-world-body restriction. The domain permits multiple independent `WORLD_BODY` organizations in the same `BOTH` universe. Names such as FIFA, FIFB and FIFAL are examples that can be created as separate records; they are not seeded automatically and do not receive an implied hierarchy. Any subordination, membership, recognition or cooperation must be explicitly configured.
+
+
+## Room persistence — schema version 13
+
+The next additive migration, 12 → 13, connects international competitions to the organization system without rewriting existing competition records.
+
+- `international_competitions.adminOrganizationId`: nullable organization ID responsible for administering the competition. Existing competitions remain unassigned until explicitly configured.
+- `organization_memberships`: time-bounded membership records for organizations, clubs, national teams and country references. Membership is independent from competition entry.
+- `authority_delegations`: time-bounded authority grants from one organization to another, optionally scoped to one international competition and a typed authority scope.
+
+### Authority rules implemented in the data layer
+
+- A competition can be assigned an active organization as its administrator.
+- Replacing an existing administrator requires an active `COMPETITION_ADMINISTRATION` delegation from the current administrator to the receiving organization.
+- Only the current administrator can create a competition-specific delegation.
+- Grantor and receiver must belong to the same universe and cannot be the same organization.
+- Membership registration validates referenced organization, club or national team records.
+- Ending membership preserves the row and records its end timestamp.
+- FIFA, FIFB, FIFAL and other world bodies remain independent organization records. Continental confederations and national associations use the existing organization types; no fixed list is embedded in the database.
+
+Migration 12 → 13 is additive: existing competition IDs, names, confederation codes, entries, matches and results are preserved. No UI changes are part of this implementation.
