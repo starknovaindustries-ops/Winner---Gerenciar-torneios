@@ -305,14 +305,20 @@ private fun HomeContent(
 
 @Composable
 private fun MainTab(icon: androidx.compose.ui.graphics.vector.ImageVector, selected: Boolean, label: String, onClick: () -> Unit) {
-    Column(
-        Modifier.fillMaxWidth(0.25f).fillMaxHeight().clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+    Surface(
+        modifier = Modifier.fillMaxWidth(0.25f).fillMaxHeight().padding(horizontal = 5.dp, vertical = 7.dp).clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) Color(0xFF3A3020) else Color.Transparent
     ) {
-        Icon(icon, label, tint = if (selected) WinnerYellow else Color.White, modifier = Modifier.size(29.dp))
-        Spacer(Modifier.height(7.dp))
-        Box(Modifier.fillMaxWidth().height(if (selected) 4.dp else 1.dp).background(if (selected) WinnerYellow else Color.Transparent))
+        Column(
+            Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(icon, label, tint = if (selected) WinnerYellow else WinnerMuted, modifier = Modifier.size(25.dp))
+            Spacer(Modifier.height(4.dp))
+            Text(label, color = if (selected) WinnerYellow else WinnerMuted, fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+        }
     }
 }
 
