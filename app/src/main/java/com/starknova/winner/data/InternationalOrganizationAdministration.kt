@@ -98,7 +98,7 @@ class InternationalOrganizationAdministrationRepository(private val database: Wi
             OrganizationMemberType.ORGANIZATION ->
                 require(database.sportsOrganizationDao().getById(memberId) != null) { "Member organization does not exist" }
             OrganizationMemberType.CLUB ->
-                require(database.teamDao().getTeam(memberId) != null) { "Club does not exist" }
+                require(database.teamDao().getById(memberId) != null) { "Club does not exist" }
             OrganizationMemberType.NATIONAL_TEAM ->
                 require(database.nationalTeamDao().getNationalTeam(memberId) != null) { "National team does not exist" }
             OrganizationMemberType.COUNTRY -> require(memberId > 0)
