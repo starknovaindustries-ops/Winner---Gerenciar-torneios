@@ -18,7 +18,8 @@ data class InternationalCompetition(
     val doubleRoundGroupStage: Boolean = true,
     val knockoutLegs: Int = 1,
     val hasThirdPlacePlayoff: Boolean = false,
-    val status: String = "DRAFT"
+    val status: String = "DRAFT",
+    val adminOrganizationId: Long? = null
 )
 
 @Entity(
