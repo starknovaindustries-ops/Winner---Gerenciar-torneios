@@ -226,8 +226,9 @@ abstract class WinnerDatabase : RoomDatabase() {
                 // Existing international competitions remain intact and initially unassigned.
                 db.execSQL("ALTER TABLE international_competitions ADD COLUMN adminOrganizationId INTEGER")
 
-                db.execSQL("CREATE TABLE IF NOT EXISTS organization_memberships (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, organizationId INTEGER NOT NULL, memberType TEXT NOT NULL, memberId INTEGER NOT NULL, status TEXT NOT NULL, joinedAtEpochMillis INTEGER NOT NULL, leftAtEpochMillis INTEGER)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS organization_memberships (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, organizationId INTEGER NOT NULL, memberType TEXT NOT NULL, memberId INTEGER, memberCode TEXT, status TEXT NOT NULL, joinedAtEpochMillis INTEGER NOT NULL, leftAtEpochMillis INTEGER)")
                 db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_organization_memberships_organizationId_memberType_memberId ON organization_memberships(organizationId, memberType, memberId)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_organization_memberships_organizationId_memberType_memberCode ON organization_memberships(organizationId, memberType, memberCode)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_organization_memberships_memberType_memberId ON organization_memberships(memberType, memberId)")
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_organization_memberships_status ON organization_memberships(status)")
 
