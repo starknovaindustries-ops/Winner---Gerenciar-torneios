@@ -57,7 +57,7 @@ interface OrganizationMembershipRoomDao {
     @Query("SELECT * FROM organization_memberships WHERE organizationId = :organizationId AND status = 'ACTIVE' ORDER BY joinedAtEpochMillis, id")
     suspend fun listActive(organizationId: Long): List<OrganizationMembershipEntity>
 
-    @Query("UPDATE organization_memberships SET status = 'ENDED', leftAtEpochMillis = :endedAt WHERE id = :membershipId AND status = 'ACTIVE'")
+    @Query("UPDATE organization_memberships SET status = 'ENDED', leftAtEpochMillis = :endedAt WHERE id = :membershipId AND status = 'ACTIVE' AND joinedAtEpochMillis < :endedAt")
     suspend fun endMembership(membershipId: Long, endedAt: Long): Int
 }
 
@@ -93,12 +93,14 @@ class InternationalOrganizationAdministrationRepository(private val database: Wi
         joinedAtEpochMillis: Long
     ): Long = database.withTransaction {
         require(memberId > 0) { "Member ID must be positive" }
-        require(database.sportsOrganizationDao().getById(organizationId) != null) {
+        val organization = requireNotNull(database.sportsOrganizationDao().getById(organizationId)) {
             "Organization does not exist"
         }
         when (memberType) {
-            OrganizationMemberType.ORGANIZATION ->
-                require(database.sportsOrganizationDao().getById(memberId) != null) { "Member organization does not exist" }
+            OrganizationMemberType.ORGANIZATION -> {
+                val memberOrganization = requireNotNull(database.sportsOrganizationDao().getById(memberId)) { "Member organization does not exist" }
+                require(memberOrganization.universeId == organization.universeId) { "Member organization must belong to the same universe" }
+            }
             OrganizationMemberType.CLUB ->
                 require(database.teamDao().getById(memberId) != null) { "Club does not exist" }
             OrganizationMemberType.NATIONAL_TEAM ->
