@@ -42,6 +42,18 @@ class FederationUseCasesTest {
         assertEquals(listOf("FIFA", "Liga Inventada"), repository.organizations.map { it.name })
     }
 
+    @Test fun multipleIndependentInternationalBodiesCanBeCreated() = runBlocking {
+        val repository = FakeFederationRepository()
+        val create = CreateSportsOrganizationUseCase(repository)
+        val ids = listOf("FIFA", "FIFB", "FIFAL").map { acronym ->
+            create(CreateSportsOrganizationCommand(
+                1, acronym, SportsOrganizationType.WORLD_BODY, OrganizationOrigin.CUSTOM
+            ))
+        }
+        assertEquals(3, ids.toSet().size)
+        assertEquals(listOf("FIFA", "FIFB", "FIFAL"), repository.organizations.map { it.name })
+    }
+
     @Test fun customUniverseRejectsRealReferenceOrigin() = runBlocking {
         val repository = FakeFederationRepository()
         repository.universes[2] = FederationUniverse(2, "Custom", FederationUniverseMode.CUSTOM)
