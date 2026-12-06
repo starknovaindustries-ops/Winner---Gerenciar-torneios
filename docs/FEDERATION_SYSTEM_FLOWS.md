@@ -197,3 +197,26 @@ A migração deve preservar o comportamento atual antes de expandir os fluxos.
 - Publicação ou sincronização de dados reais externos sem pacote validado.
 
 A implementação só começa depois que os fluxos acima forem refletidos nos casos de uso e testes de domínio. A arquitetura não deve ser traduzida diretamente em telas nem em uma migration única.
+
+
+## 16. Implemented organization-to-competition administration flow
+
+Schema version 13 introduces the first persisted connection between international competitions and the organization system.
+
+1. An international competition keeps its existing identity, format, entries and matches.
+2. The competition may receive an `adminOrganizationId` pointing to an active organization in the same WINNER universe.
+3. Existing competitions migrate with no administrator assigned; no organization is guessed from the old `confederationCode`.
+4. The current administrator may delegate `COMPETITION_ADMINISTRATION` to another organization for a defined period.
+5. Replacing the administrator requires an active delegation covering the competition and date of transfer.
+6. Memberships are recorded separately for organizations, clubs, national teams and country references.
+7. Ending a membership closes the historical record instead of deleting it.
+8. Continental confederations and national associations are created as ordinary organizations with their respective organization types; the system does not impose a fixed global hierarchy.
+
+### Migration 12 → 13 acceptance scenarios
+
+- Existing international competition ID, name, confederation code, format and status remain unchanged.
+- Existing competitions receive a nullable administrator field and remain unassigned.
+- Membership and delegation tables are created with their indexes.
+- Membership and delegation rows can be inserted without changing competition entries or match records.
+- A simulated migration failure rolls back the new tables and administrator column.
+- No UI, screen or navigation file is modified.
