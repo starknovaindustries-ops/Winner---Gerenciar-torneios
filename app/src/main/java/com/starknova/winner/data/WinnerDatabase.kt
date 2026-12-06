@@ -16,8 +16,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         NationalTeamFixture::class, NationalTeamAppearance::class, CalendarEvent::class,
         InternationalCompetition::class, InternationalCompetitionEntry::class, InternationalCompetitionMatch::class,
         FederationUniverseEntity::class, SportsOrganizationEntity::class,
-        OrganizationRelationshipEntity::class, LegacyFederationMapEntity::class],
-    version = 12,
+        OrganizationRelationshipEntity::class, LegacyFederationMapEntity::class,
+        OrganizationMembershipEntity::class, AuthorityDelegationEntity::class],
+    version = 13,
     exportSchema = false
 )
 abstract class WinnerDatabase : RoomDatabase() {
@@ -218,6 +219,24 @@ abstract class WinnerDatabase : RoomDatabase() {
             }
         }
 
+        internal val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Existing international competitions remain intact and initially unassigned.
+                db.execSQL("ALTER TABLE international_competitions ADD COLUMN adminOrganizationId INTEGER")
+
+                db.execSQL("CREATE TABLE IF NOT EXISTS organization_memberships (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, organizationId INTEGER NOT NULL, memberType TEXT NOT NULL, memberId INTEGER NOT NULL, status TEXT NOT NULL, joinedAtEpochMillis INTEGER NOT NULL, leftAtEpochMillis INTEGER)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_organization_memberships_organizationId_memberType_memberId ON organization_memberships(organizationId, memberType, memberId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_organization_memberships_memberType_memberId ON organization_memberships(memberType, memberId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_organization_memberships_status ON organization_memberships(status)")
+
+                db.execSQL("CREATE TABLE IF NOT EXISTS authority_delegations (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, grantingOrganizationId INTEGER NOT NULL, receivingOrganizationId INTEGER NOT NULL, competitionId INTEGER, authorityScope TEXT NOT NULL, validFromEpochMillis INTEGER NOT NULL, validUntilEpochMillis INTEGER, status TEXT NOT NULL)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_authority_delegations_grantingOrganizationId ON authority_delegations(grantingOrganizationId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_authority_delegations_receivingOrganizationId ON authority_delegations(receivingOrganizationId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_authority_delegations_competitionId ON authority_delegations(competitionId)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_authority_delegations_granting_receiving_competition_scope_start ON authority_delegations(grantingOrganizationId, receivingOrganizationId, competitionId, authorityScope, validFromEpochMillis)")
+            }
+        }
+
         private val DEFAULT_DATA_CALLBACK = object : RoomDatabase.Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
@@ -235,7 +254,7 @@ abstract class WinnerDatabase : RoomDatabase() {
         fun getInstance(context: Context): WinnerDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(context.applicationContext, WinnerDatabase::class.java, "winner_database")
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
             }
     }
 }
