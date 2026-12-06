@@ -20,6 +20,9 @@ interface InternationalCompetitionDao {
     @Query("SELECT * FROM international_competitions WHERE id = :competitionId LIMIT 1")
     suspend fun getCompetition(competitionId: Long): InternationalCompetition?
 
+    @Query("UPDATE international_competitions SET adminOrganizationId = :organizationId WHERE id = :competitionId")
+    suspend fun setAdministrator(competitionId: Long, organizationId: Long): Int
+
     @Query("SELECT * FROM international_competition_entries WHERE competitionId = :competitionId ORDER BY groupCode, seed, nationalTeamId")
     suspend fun getEntries(competitionId: Long): List<InternationalCompetitionEntry>
 
