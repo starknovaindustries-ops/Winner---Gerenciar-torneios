@@ -19,7 +19,7 @@ Crie subpastas conforme necessário:
 - `bancos/` — bancos SQLite de trabalho e cópias de análise
 - `dados/` — arquivos JSON, CSV e planilhas
 - `referencias/` — documentação e arquivos de especificação
-- `imagens/` — logos e imagens de referência
+- `logos/` — logos de clubes, seleções, competições e federações
 
 ## Regras importantes
 
