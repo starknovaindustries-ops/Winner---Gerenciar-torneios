@@ -37,21 +37,7 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot-save -no-metrics -memory 3072 -cores 2
           emulator-boot-timeout: 900
           disable-animations: true
-          script: |
-            set +e
-            mkdir -p artifacts/android-instrumentation
-            capture_instrumentation_diagnostics() {
-              adb devices -l > artifacts/android-instrumentation/adb-devices.txt 2>&1 || true
-              adb logcat -b all -d -v threadtime > artifacts/android-instrumentation/logcat.txt 2>&1 || true
-              adb shell getprop > artifacts/android-instrumentation/device-properties.txt 2>&1 || true
-              adb shell pm list instrumentation > artifacts/android-instrumentation/instrumentation-packages.txt 2>&1 || true
-              adb shell dumpsys activity exit-info com.starknova.winner.test > artifacts/android-instrumentation/process-exit-info.txt 2>&1 || true
-            }
-            trap capture_instrumentation_diagnostics EXIT
-
-            gradle :app:connectedDebugAndroidTest --stacktrace --info
-            test_exit_code=$?
-            exit "$test_exit_code"
+          script: bash -lc 'mkdir -p artifacts/android-instrumentation; gradle :app:connectedDebugAndroidTest --stacktrace --info; test_exit_code=$?; adb devices -l > artifacts/android-instrumentation/adb-devices.txt 2>&1 || true; adb logcat -b all -d -v threadtime > artifacts/android-instrumentation/logcat.txt 2>&1 || true; adb shell getprop > artifacts/android-instrumentation/device-properties.txt 2>&1 || true; adb shell pm list instrumentation > artifacts/android-instrumentation/instrumentation-packages.txt 2>&1 || true; adb shell dumpsys activity exit-info com.starknova.winner.test > artifacts/android-instrumentation/process-exit-info.txt 2>&1 || true; exit "$test_exit_code"'
       - name: Collect instrumentation diagnostics
         if: always()
         run: |
