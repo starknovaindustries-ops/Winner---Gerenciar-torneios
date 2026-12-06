@@ -59,14 +59,14 @@ class InternationalOrganizationMigrationTest {
                 cursor.use { assertTrue("Missing table $table", it.moveToFirst()) }
             }
 
-            db.execSQL("INSERT INTO organization_memberships (organizationId, memberType, memberId, status, joinedAtEpochMillis, leftAtEpochMillis) VALUES (20, 'COUNTRY', 55, 'ACTIVE', 1000, NULL)")
+            db.execSQL("INSERT INTO organization_memberships (organizationId, memberType, memberId, memberCode, status, joinedAtEpochMillis, leftAtEpochMillis) VALUES (20, 'COUNTRY', NULL, 'BR', 'ACTIVE', 1000, NULL)")
             db.execSQL("INSERT INTO authority_delegations (grantingOrganizationId, receivingOrganizationId, competitionId, authorityScope, validFromEpochMillis, validUntilEpochMillis, status) VALUES (20, 10, 700, 'COMPETITION_ADMINISTRATION', 1000, NULL, 'ACTIVE')")
-            val membership = db.query("SELECT organizationId, memberType, memberId FROM organization_memberships")
+            val membership = db.query("SELECT organizationId, memberType, memberCode FROM organization_memberships")
             membership.use {
                 assertTrue(it.moveToFirst())
                 assertEquals(20L, it.getLong(0))
                 assertEquals("COUNTRY", it.getString(1))
-                assertEquals(55L, it.getLong(2))
+                assertEquals("BR", it.getString(2))
             }
             val delegation = db.query("SELECT grantingOrganizationId, receivingOrganizationId, competitionId FROM authority_delegations")
             delegation.use {
