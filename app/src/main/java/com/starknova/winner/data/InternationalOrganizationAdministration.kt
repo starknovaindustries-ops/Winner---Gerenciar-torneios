@@ -13,6 +13,7 @@ import androidx.room.withTransaction
     tableName = "organization_memberships",
     indices = [
         Index(value = ["organizationId", "memberType", "memberId"], unique = true),
+        Index(value = ["organizationId", "memberType", "memberCode"], unique = true),
         Index(value = ["memberType", "memberId"]),
         Index(value = ["status"])
     ]
@@ -21,7 +22,8 @@ data class OrganizationMembershipEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val organizationId: Long,
     val memberType: String,
-    val memberId: Long,
+    val memberId: Long?,
+    val memberCode: String? = null,
     val status: String = "ACTIVE",
     val joinedAtEpochMillis: Long,
     val leftAtEpochMillis: Long? = null
@@ -101,13 +103,34 @@ class InternationalOrganizationAdministrationRepository(private val database: Wi
                 require(database.teamDao().getById(memberId) != null) { "Club does not exist" }
             OrganizationMemberType.NATIONAL_TEAM ->
                 require(database.nationalTeamDao().getNationalTeam(memberId) != null) { "National team does not exist" }
-            OrganizationMemberType.COUNTRY -> require(memberId > 0)
+            OrganizationMemberType.COUNTRY -> error("Use addCountryMember with an ISO country code")
         }
         database.organizationMembershipDao().insert(
             OrganizationMembershipEntity(
                 organizationId = organizationId,
                 memberType = memberType.name,
                 memberId = memberId,
+                joinedAtEpochMillis = joinedAtEpochMillis
+            )
+        )
+    }
+
+    suspend fun addCountryMember(
+        organizationId: Long,
+        countryCode: String,
+        joinedAtEpochMillis: Long
+    ): Long = database.withTransaction {
+        val normalizedCode = countryCode.trim().uppercase()
+        require(normalizedCode.matches(Regex("^[A-Z]{2}$"))) { "Country code must be ISO alpha-2" }
+        require(database.sportsOrganizationDao().getById(organizationId) != null) {
+            "Organization does not exist"
+        }
+        database.organizationMembershipDao().insert(
+            OrganizationMembershipEntity(
+                organizationId = organizationId,
+                memberType = OrganizationMemberType.COUNTRY.name,
+                memberId = null,
+                memberCode = normalizedCode,
                 joinedAtEpochMillis = joinedAtEpochMillis
             )
         )
