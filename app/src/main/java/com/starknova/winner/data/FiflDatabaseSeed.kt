@@ -3,38 +3,38 @@ package com.starknova.winner.data
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
- * Canonical FIFL affiliation tree and the nine competitions managed by FFB/FFN/FFS.
- * IDs 2..6 are reserved for these organizations; the legacy default federation (ID 1)
- * is intentionally preserved.
+ * Seeds the official FIFL affiliation tree and the nine competitions.
+ * Existing federation IDs and records are never reassigned or overwritten.
  */
 object FiflDatabaseSeed {
-    data class CompetitionSeed(val name: String, val format: String, val category: String, val federationId: Long)
+    data class CompetitionSeed(val name: String, val format: String, val category: String, val federationCode: String)
 
     val competitions = listOf(
-        CompetitionSeed("Supercopa dos Campeões", "COPA", "SUPERCOPA", 4),
-        CompetitionSeed("Liga Nordeste", "LIGA", "LIGA", 5),
-        CompetitionSeed("Copa do Nordeste", "COPA", "COPA", 5),
-        CompetitionSeed("Liga Norte", "LIGA", "LIGA", 5),
-        CompetitionSeed("Copa Norte", "COPA", "COPA", 5),
-        CompetitionSeed("Liga Sudeste", "LIGA", "LIGA", 6),
-        CompetitionSeed("Copa Sudeste", "COPA", "COPA", 6),
-        CompetitionSeed("Liga Sul", "LIGA", "LIGA", 6),
-        CompetitionSeed("Copa Sul", "COPA", "COPA", 6)
+        CompetitionSeed("Supercopa dos Campeões", "COPA", "SUPERCOPA", "FFB"),
+        CompetitionSeed("Liga Nordeste", "LIGA", "LIGA", "FFN"),
+        CompetitionSeed("Copa do Nordeste", "COPA", "COPA", "FFN"),
+        CompetitionSeed("Liga Norte", "LIGA", "LIGA", "FFN"),
+        CompetitionSeed("Copa Norte", "COPA", "COPA", "FFN"),
+        CompetitionSeed("Liga Sudeste", "LIGA", "LIGA", "FFS"),
+        CompetitionSeed("Copa Sudeste", "COPA", "COPA", "FFS"),
+        CompetitionSeed("Liga Sul", "LIGA", "LIGA", "FFS"),
+        CompetitionSeed("Copa Sul", "COPA", "COPA", "FFS")
     )
 
     fun seed(db: SupportSQLiteDatabase) {
-        db.execSQL("INSERT OR IGNORE INTO federations (id, name, country, logoUri, isDefault, code, parentFederationId, organizationLevel) VALUES (2, 'Federação Internacional Futebol League', 'INT', NULL, 0, 'FIFL', NULL, 0)")
-        db.execSQL("INSERT OR IGNORE INTO federations (id, name, country, logoUri, isDefault, code, parentFederationId, organizationLevel) VALUES (3, 'Federação Futebol Sul-americana', 'SAM', NULL, 0, 'FFSA', 2, 1)")
-        db.execSQL("INSERT OR IGNORE INTO federations (id, name, country, logoUri, isDefault, code, parentFederationId, organizationLevel) VALUES (4, 'Federação Futebol Brasileiro', 'BR', NULL, 0, 'FFB', 3, 2)")
-        db.execSQL("INSERT OR IGNORE INTO federations (id, name, country, logoUri, isDefault, code, parentFederationId, organizationLevel) VALUES (5, 'Federação Futebol Nordeste', 'BR', NULL, 0, 'FFN', 4, 3)")
-        db.execSQL("INSERT OR IGNORE INTO federations (id, name, country, logoUri, isDefault, code, parentFederationId, organizationLevel) VALUES (6, 'Federação Futebol Sudeste', 'BR', NULL, 0, 'FFS', 4, 3)")
+        val fiflId = ensureFederation(db, "FIFL", "Federação Internacional Futebol League", "INT", null, 0)
+        val ffsaId = ensureFederation(db, "FFSA", "Federação Futebol Sul-americana", "SAM", fiflId, 1)
+        val ffbId = ensureFederation(db, "FFB", "Federação Futebol Brasileiro", "BR", ffsaId, 2)
+        val ffnId = ensureFederation(db, "FFN", "Federação Futebol Nordeste", "BR", ffbId, 3)
+        val ffsId = ensureFederation(db, "FFS", "Federação Futebol Sudeste", "BR", ffbId, 3)
+        val federationIds = mapOf("FIFL" to fiflId, "FFSA" to ffsaId, "FFB" to ffbId, "FFN" to ffnId, "FFS" to ffsId)
 
         competitions.forEach { item ->
             db.execSQL(
                 """INSERT INTO competitions (name, format, pointsWin, pointsDraw, pointsLoss, federationId, logoUri, competitionCategory)
                    SELECT ?, ?, 3, 1, 0, ?, NULL, ?
                    WHERE NOT EXISTS (SELECT 1 FROM competitions WHERE name = ?)""",
-                arrayOf(item.name, item.format, item.federationId, item.category, item.name)
+                arrayOf(item.name, item.format, federationIds.getValue(item.federationCode), item.category, item.name)
             )
         }
 
@@ -42,5 +42,26 @@ object FiflDatabaseSeed {
             "CREATE TABLE IF NOT EXISTS supercup_qualifications (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, slotType TEXT NOT NULL, sourceCompetitionId INTEGER NOT NULL, sourceSeasonId INTEGER NOT NULL, teamId INTEGER NOT NULL, supercupCompetitionId INTEGER NOT NULL)"
         )
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_supercup_qualifications_slotType ON supercup_qualifications(slotType)")
+    }
+
+    private fun ensureFederation(
+        db: SupportSQLiteDatabase,
+        code: String,
+        name: String,
+        country: String,
+        parentId: Long?,
+        level: Int
+    ): Long {
+        db.query("SELECT id FROM federations WHERE code = ?", arrayOf(code)).use { cursor ->
+            if (cursor.moveToFirst()) return cursor.getLong(0)
+        }
+        db.execSQL(
+            "INSERT INTO federations (name, country, logoUri, isDefault, code, parentFederationId, organizationLevel) VALUES (?, ?, NULL, 0, ?, ?, ?)",
+            arrayOf(name, country, code, parentId, level)
+        )
+        db.query("SELECT id FROM federations WHERE code = ?", arrayOf(code)).use { cursor ->
+            check(cursor.moveToFirst()) { "Falha ao cadastrar a federação $code." }
+            return cursor.getLong(0)
+        }
     }
 }
