@@ -38,6 +38,7 @@ fun WinnerHome(database: WinnerDatabase) {
     var mainTab by remember { mutableIntStateOf(0) }
     var creating by remember { mutableStateOf(false) }
     var openedCompetition by remember { mutableStateOf<Long?>(null) }
+    var openedTeam by remember { mutableStateOf<Long?>(null) }
     val competitions by database.competitionDao().observeAll().collectAsState(initial = emptyList())
     val teams by database.teamDao().observeTeams().collectAsState(initial = emptyList())
     val players by database.playerDao().observeAll().collectAsState(initial = emptyList())
@@ -71,6 +72,11 @@ fun WinnerHome(database: WinnerDatabase) {
                         }
                     }
                 )
+                openedTeam != null -> SquadManagementScreen(
+                    database = database,
+                    team = teams.firstOrNull { it.id == openedTeam } ?: return@Surface,
+                    onBack = { openedTeam = null }
+                )
                 openedCompetition != null -> CompetitionDetails(
                     database = database,
                     competitionId = openedCompetition!!,
@@ -86,6 +92,7 @@ fun WinnerHome(database: WinnerDatabase) {
                     onTab = { mainTab = it },
                     onCreate = { creating = true },
                     onOpenCompetition = { openedCompetition = it },
+                    onOpenTeam = { openedTeam = it },
                     onAddTeam = { name, country, type ->
                         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
                             database.teamDao().insert(Team(name = name, country = country, type = type))
@@ -119,6 +126,7 @@ private fun HomeContent(
     onTab: (Int) -> Unit,
     onCreate: () -> Unit,
     onOpenCompetition: (Long) -> Unit,
+    onOpenTeam: (Long) -> Unit,
     onAddTeam: (String, String, String) -> Unit,
     onAddPlayer: (String, String, String, Int, Long) -> Unit,
     onTransfer: (Long, Long, String, Long) -> Unit
@@ -204,7 +212,7 @@ private fun HomeContent(
                         }
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(teams, key = { it.id }) { team ->
-                                ClubManagementCard(team = team, overall = teamOveralls[team.id] ?: 60)
+                                ClubManagementCard(team = team, overall = teamOveralls[team.id] ?: 60) { onOpenTeam(team.id) }
 
                             }
                         }
@@ -321,9 +329,9 @@ private fun HomeContent(
 
 
 @Composable
-private fun ClubManagementCard(team: Team, overall: Int) {
+private fun ClubManagementCard(team: Team, overall: Int, onClick: () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = WinnerSurface),
         border = BorderStroke(1.dp, Color(0xFF294638))
