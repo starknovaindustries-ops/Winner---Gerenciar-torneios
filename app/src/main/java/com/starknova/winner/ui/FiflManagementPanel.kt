@@ -31,6 +31,7 @@ fun FiflManagementPanel(database: WinnerDatabase) {
     val seasons by database.seasonDao().observeAll().collectAsState(initial = emptyList())
     val teams by database.teamDao().observeTeams().collectAsState(initial = emptyList())
     val qualifications by database.supercupQualificationDao().observeAll().collectAsState(initial = emptyList())
+    val seasonEntries by if (sourceSeasonId == null) remember { mutableStateOf(emptyList<com.starknova.winner.data.CompetitionEntry>()) } else database.competitionEntryDao().observeForSeason(sourceSeasonId!!).collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
 
     var sourceCompetitionId by remember { mutableStateOf<Long?>(null) }
@@ -42,10 +43,7 @@ fun FiflManagementPanel(database: WinnerDatabase) {
     val selectedCompetition = sourceCompetitions.firstOrNull { it.id == sourceCompetitionId }
     val selectedSeason = seasons.firstOrNull { it.id == sourceSeasonId && it.competitionId == sourceCompetitionId }
     val selectedTeam = teams.firstOrNull { it.id == championTeamId }
-    val eligibleTeamIds = if (selectedSeason == null) emptySet() else {
-        // Membership is checked again transactionally by the service before saving.
-        teams.map { it.id }.toSet()
-    }
+    val eligibleTeamIds = if (selectedSeason == null) emptySet() else seasonEntries.map { it.teamId }.toSet()
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(16.dp),
