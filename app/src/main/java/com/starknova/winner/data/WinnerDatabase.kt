@@ -113,6 +113,12 @@ abstract class WinnerDatabase : RoomDatabase() {
             }
         }
 
+        internal fun createInMemoryForTests(context: Context): WinnerDatabase =
+            Room.inMemoryDatabaseBuilder(context, WinnerDatabase::class.java)
+                .allowMainThreadQueries()
+                .addCallback(DEFAULT_DATA_CALLBACK)
+                .build()
+
         @Volatile private var INSTANCE: WinnerDatabase? = null
         fun getInstance(context: Context): WinnerDatabase =
             INSTANCE ?: synchronized(this) {
