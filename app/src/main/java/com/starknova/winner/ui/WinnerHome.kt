@@ -24,10 +24,11 @@ import com.starknova.winner.domain.MatchSimulationService
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 
-private val WinnerBackground = Color(0xFF202020)
-private val WinnerSurface = Color(0xFF242424)
-private val WinnerYellow = Color(0xFFFFB800)
-private val WinnerMuted = Color(0xFF777777)
+private val WinnerBackground = Color(0xFF0B1210)
+private val WinnerSurface = Color(0xFF14211B)
+private val WinnerYellow = Color(0xFF42D392)
+private val WinnerMuted = Color(0xFF9AAFA4)
+private val WinnerSurfaceRaised = Color(0xFF1C2D24)
 
 @Composable
 fun WinnerHome(database: WinnerDatabase) {
@@ -43,11 +44,12 @@ fun WinnerHome(database: WinnerDatabase) {
         colorScheme = darkColorScheme(
             background = WinnerBackground,
             surface = WinnerSurface,
+            surfaceVariant = WinnerSurfaceRaised,
             primary = WinnerYellow,
-            onPrimary = Color.Black,
-            secondary = WinnerYellow,
-            onBackground = Color.White,
-            onSurface = Color.White
+            onPrimary = Color(0xFF062116),
+            secondary = Color(0xFF9BE8C3),
+            onBackground = Color(0xFFF4F8F5),
+            onSurface = Color(0xFFF4F8F5)
         )
     ) {
         Surface(Modifier.fillMaxSize(), color = WinnerBackground) {
@@ -142,19 +144,23 @@ private fun HomeContent(
 
     Column(Modifier.fillMaxSize().background(WinnerBackground)) {
         Row(
-            Modifier.fillMaxWidth().height(76.dp).padding(horizontal = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = { }) { Icon(Icons.Default.Settings, "Configurações", tint = Color.White, modifier = Modifier.size(30.dp)) }
-            Text(
-                when (selectedTab) { 0 -> "Torneios"; 1 -> "Clubes"; 2 -> "Jogadores"; else -> "Federações" },
-                fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Color.White
-            )
-            Row {
-                IconButton(onClick = { }) { Icon(Icons.Default.Search, "Pesquisar", tint = Color.White, modifier = Modifier.size(29.dp)) }
-                IconButton(onClick = { }) { Icon(Icons.Default.MoreVert, "Mais opções", tint = Color.White) }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.size(34.dp).background(WinnerYellow, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.SportsSoccer, contentDescription = null, tint = Color(0xFF062116), modifier = Modifier.size(22.dp))
+                    }
+                    Text("WINNER", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                }
+                Text(
+                    when (selectedTab) { 0 -> "CENTRAL DE COMPETIÇÕES"; 1 -> "GESTÃO DE CLUBES"; 2 -> "ELENCO E MERCADO"; else -> "ORGANIZAÇÕES E FEDERAÇÕES" },
+                    color = WinnerMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp
+                )
             }
+            IconButton(onClick = { }) { Icon(Icons.Default.Search, "Pesquisar", tint = WinnerMuted, modifier = Modifier.size(25.dp)) }
+            IconButton(onClick = { }) { Icon(Icons.Default.MoreVert, "Mais opções", tint = WinnerMuted) }
         }
         Row(Modifier.fillMaxWidth().height(66.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
             MainTab(Icons.Default.EmojiEvents, selectedTab == 0, "Torneios") { onTab(0) }
@@ -162,7 +168,7 @@ private fun HomeContent(
             MainTab(Icons.Default.Person, selectedTab == 2, "Jogadores") { onTab(2) }
             MainTab(Icons.Default.AccountTree, selectedTab == 3, "Federações") { onTab(3) }
         }
-        HorizontalDivider(color = Color(0xFF303030))
+        HorizontalDivider(color = Color(0xFF263A30), thickness = 1.dp)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (selectedTab) {
                 0 -> {
@@ -302,13 +308,14 @@ private fun HomeContent(
 @Composable
 private fun MainTab(icon: androidx.compose.ui.graphics.vector.ImageVector, selected: Boolean, label: String, onClick: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth(0.25f).fillMaxHeight().clickable(onClick = onClick),
+        Modifier.fillMaxWidth(0.25f).fillMaxHeight().clickable(onClick = onClick).padding(horizontal = 5.dp, vertical = 7.dp)
+            .background(if (selected) Color(0xFF1D3B2D) else Color.Transparent, RoundedCornerShape(12.dp)),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(icon, label, tint = if (selected) WinnerYellow else Color.White, modifier = Modifier.size(29.dp))
-        Spacer(Modifier.height(7.dp))
-        Box(Modifier.fillMaxWidth().height(if (selected) 4.dp else 1.dp).background(if (selected) WinnerYellow else Color.Transparent))
+        Icon(icon, label, tint = if (selected) WinnerYellow else WinnerMuted, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.height(4.dp))
+        Text(label, color = if (selected) Color.White else WinnerMuted, fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
     }
 }
 
@@ -328,22 +335,27 @@ private fun CompetitionCard(competition: Competition, onClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = WinnerSurface),
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(18.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Icon(Icons.Default.EmojiEvents, null, tint = WinnerYellow, modifier = Modifier.size(43.dp))
-                Text(competition.name, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text("⚽", fontSize = 35.sp)
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(46.dp).background(Color(0xFF244735), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = WinnerYellow, modifier = Modifier.size(27.dp))
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(competition.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text("COMPETIÇÃO • WINNER", color = WinnerMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                }
+                Icon(Icons.Default.ChevronRight, contentDescription = "Abrir competição", tint = WinnerMuted, modifier = Modifier.size(25.dp))
             }
-            Spacer(Modifier.height(18.dp))
-            Icon(Icons.Default.FormatListNumbered, null, tint = Color.White, modifier = Modifier.size(34.dp))
-            Text(if (competition.format == "LIGA") "Liga" else competition.format, color = Color.White, fontSize = 17.sp)
-            Spacer(Modifier.height(15.dp))
-            HorizontalDivider(color = WinnerMuted)
-            Row(Modifier.fillMaxWidth().padding(top = 13.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Icon(Icons.Default.Share, "Compartilhar", tint = Color.White)
-                Icon(Icons.Default.Delete, "Excluir", tint = Color.White)
+            HorizontalDivider(color = Color(0xFF2B4035))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Default.FormatListNumbered, contentDescription = null, tint = WinnerYellow, modifier = Modifier.size(17.dp))
+                Text(if (competition.format == "LIGA") "Liga" else competition.format, color = Color(0xFFE0ECE4), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.weight(1f))
+                Text("TOQUE PARA GERENCIAR", color = WinnerMuted, fontSize = 9.sp, letterSpacing = 0.7.sp)
             }
         }
     }
