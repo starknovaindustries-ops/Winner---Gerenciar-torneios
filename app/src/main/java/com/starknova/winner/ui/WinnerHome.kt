@@ -72,11 +72,18 @@ fun WinnerHome(database: WinnerDatabase) {
                         }
                     }
                 )
-                openedTeam != null -> SquadManagementScreen(
-                    database = database,
-                    team = teams.firstOrNull { it.id == openedTeam } ?: return@Surface,
-                    onBack = { openedTeam = null }
-                )
+                openedTeam != null -> {
+                    val selectedTeam = teams.firstOrNull { it.id == openedTeam }
+                    if (selectedTeam != null) {
+                        SquadManagementScreen(
+                            database = database,
+                            team = selectedTeam,
+                            onBack = { openedTeam = null }
+                        )
+                    } else {
+                        EmptyWinnerState(Icons.Default.Groups, "Clube não encontrado")
+                    }
+                }
                 openedCompetition != null -> CompetitionDetails(
                     database = database,
                     competitionId = openedCompetition!!,
