@@ -31,13 +31,13 @@ fun FiflManagementPanel(database: WinnerDatabase) {
     val seasons by database.seasonDao().observeAll().collectAsState(initial = emptyList())
     val teams by database.teamDao().observeTeams().collectAsState(initial = emptyList())
     val qualifications by database.supercupQualificationDao().observeAll().collectAsState(initial = emptyList())
-    val seasonEntries by if (sourceSeasonId == null) remember { mutableStateOf(emptyList<com.starknova.winner.data.CompetitionEntry>()) } else database.competitionEntryDao().observeForSeason(sourceSeasonId!!).collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
 
     var sourceCompetitionId by remember { mutableStateOf<Long?>(null) }
     var sourceSeasonId by remember { mutableStateOf<Long?>(null) }
     var championTeamId by remember { mutableStateOf<Long?>(null) }
     var message by remember { mutableStateOf("") }
+    val seasonEntries by if (sourceSeasonId == null) remember { mutableStateOf(emptyList<com.starknova.winner.data.CompetitionEntry>()) } else database.competitionEntryDao().observeForSeason(sourceSeasonId!!).collectAsState(initial = emptyList())
 
     val sourceCompetitions = competitions.filter { it.competitionCategory == "LIGA" || it.competitionCategory == "COPA" }
     val selectedCompetition = sourceCompetitions.firstOrNull { it.id == sourceCompetitionId }
