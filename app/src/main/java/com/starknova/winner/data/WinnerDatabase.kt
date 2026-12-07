@@ -9,8 +9,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Team::class, Player::class, PlayerRegistration::class, PlayerTransfer::class,
-        Competition::class, Season::class, CompetitionEntry::class, Match::class, Federation::class, LeagueDivision::class, SupercupQualification::class],
-    version = 8,
+        Competition::class, Season::class, CompetitionEntry::class, Match::class, Federation::class, LeagueDivision::class, SupercupQualification::class, SquadAssignment::class, TeamTactic::class],
+    version = 9,
     exportSchema = false
 )
 abstract class WinnerDatabase : RoomDatabase() {
@@ -25,6 +25,8 @@ abstract class WinnerDatabase : RoomDatabase() {
     abstract fun federationDao(): FederationDao
     abstract fun leagueDivisionDao(): LeagueDivisionDao
     abstract fun supercupQualificationDao(): SupercupQualificationDao
+    abstract fun squadDao(): SquadDao
+    abstract fun teamTacticDao(): TeamTacticDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -100,6 +102,15 @@ abstract class WinnerDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS squad_assignments (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, teamId INTEGER NOT NULL, playerId INTEGER NOT NULL, slotIndex INTEGER NOT NULL, role TEXT NOT NULL, position TEXT NOT NULL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_squad_assignments_teamId_slotIndex ON squad_assignments(teamId, slotIndex)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_squad_assignments_playerId ON squad_assignments(playerId)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS team_tactics (teamId INTEGER NOT NULL PRIMARY KEY, formation TEXT NOT NULL, tacticalStyle TEXT NOT NULL)")
+            }
+        }
+
         private val DEFAULT_DATA_CALLBACK = object : RoomDatabase.Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
@@ -124,7 +135,7 @@ abstract class WinnerDatabase : RoomDatabase() {
         fun getInstance(context: Context): WinnerDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(context.applicationContext, WinnerDatabase::class.java, "winner_database")
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
             }
     }
 }
