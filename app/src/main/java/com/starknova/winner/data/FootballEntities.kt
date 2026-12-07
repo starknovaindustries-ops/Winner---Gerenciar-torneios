@@ -63,3 +63,24 @@ data class SupercupQualification(
     val teamId: Long,
     val supercupCompetitionId: Long
 )
+
+
+@Entity(
+    tableName = "squad_assignments",
+    indices = [Index(value = ["teamId", "slotIndex"], unique = true), Index(value = ["playerId"], unique = true)]
+)
+data class SquadAssignment(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val teamId: Long,
+    val playerId: Long,
+    val slotIndex: Int,
+    val role: String,
+    val position: String
+)
+
+@Entity(tableName = "team_tactics")
+data class TeamTactic(
+    @PrimaryKey val teamId: Long,
+    val formation: String = "4-3-3",
+    val tacticalStyle: String = "EQUILIBRADO"
+)
