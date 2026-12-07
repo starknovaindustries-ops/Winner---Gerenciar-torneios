@@ -9,8 +9,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Team::class, Player::class, PlayerRegistration::class, PlayerTransfer::class,
-        Competition::class, Season::class, CompetitionEntry::class, Match::class, Federation::class, LeagueDivision::class],
-    version = 7,
+        Competition::class, Season::class, CompetitionEntry::class, Match::class, Federation::class, LeagueDivision::class, SupercupQualification::class],
+    version = 8,
     exportSchema = false
 )
 abstract class WinnerDatabase : RoomDatabase() {
@@ -24,6 +24,7 @@ abstract class WinnerDatabase : RoomDatabase() {
     abstract fun matchDao(): MatchDao
     abstract fun federationDao(): FederationDao
     abstract fun leagueDivisionDao(): LeagueDivisionDao
+    abstract fun supercupQualificationDao(): SupercupQualificationDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -88,6 +89,16 @@ abstract class WinnerDatabase : RoomDatabase() {
             }
         }
 
+        internal val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE federations ADD COLUMN code TEXT")
+                db.execSQL("ALTER TABLE federations ADD COLUMN parentFederationId INTEGER")
+                db.execSQL("ALTER TABLE federations ADD COLUMN organizationLevel INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE competitions ADD COLUMN competitionCategory TEXT NOT NULL DEFAULT 'LIGA'")
+                FiflDatabaseSeed.seed(db)
+            }
+        }
+
         private val DEFAULT_DATA_CALLBACK = object : RoomDatabase.Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
@@ -98,6 +109,7 @@ abstract class WinnerDatabase : RoomDatabase() {
                 db.execSQL("INSERT INTO league_divisions (federationId, tier, name, clubsCount, regularRounds, promotionSpots, titlePlayoffSpots, relegationSpots, promotionTargetTier, relegationTargetTier, seasonFormat) VALUES (1, 4, '4th Division', 10, 18, 4, 4, 4, 3, 5, 'double_round_robin')")
                 db.execSQL("INSERT INTO league_divisions (federationId, tier, name, clubsCount, regularRounds, promotionSpots, titlePlayoffSpots, relegationSpots, promotionTargetTier, relegationTargetTier, seasonFormat) VALUES (1, 5, '5th Division', 10, 18, 4, 4, 4, 4, 6, 'double_round_robin')")
                 db.execSQL("INSERT INTO league_divisions (federationId, tier, name, clubsCount, regularRounds, promotionSpots, titlePlayoffSpots, relegationSpots, promotionTargetTier, relegationTargetTier, seasonFormat) VALUES (1, 6, '6th Division', 10, 18, 4, 4, 0, 5, NULL, 'double_round_robin')")
+                FiflDatabaseSeed.seed(db)
             }
         }
 
@@ -105,7 +117,7 @@ abstract class WinnerDatabase : RoomDatabase() {
         fun getInstance(context: Context): WinnerDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(context.applicationContext, WinnerDatabase::class.java, "winner_database")
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
             }
     }
 }
