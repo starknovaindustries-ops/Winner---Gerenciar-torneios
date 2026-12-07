@@ -95,6 +95,7 @@ abstract class WinnerDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE federations ADD COLUMN parentFederationId INTEGER")
                 db.execSQL("ALTER TABLE federations ADD COLUMN organizationLevel INTEGER NOT NULL DEFAULT 0")
                 db.execSQL("ALTER TABLE competitions ADD COLUMN competitionCategory TEXT NOT NULL DEFAULT 'LIGA'")
+                db.execSQL("UPDATE competitions SET competitionCategory = CASE WHEN format = 'COPA' THEN 'COPA' ELSE 'LIGA' END")
                 FiflDatabaseSeed.seed(db)
             }
         }
