@@ -215,11 +215,31 @@ private fun HomeContent(
                         Text("Jogadores", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                         OutlinedButton(onClick = { showTransferMarket = true }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.SwapHoriz, null); Spacer(Modifier.width(8.dp)); Text("MERCADO DE TRANSFERÊNCIAS") }
                         Text("${transfers.size} movimentações registradas no histórico", color = WinnerMuted, fontSize = 12.sp)
-                        transfers.take(3).forEach { transfer ->
-                            val movedPlayer = players.firstOrNull { it.id == transfer.playerId }
-                            val origin = teams.firstOrNull { it.id == transfer.fromTeamId }?.name ?: "Sem clube anterior"
-                            val destination = teams.firstOrNull { it.id == transfer.toTeamId }?.name ?: "Destino"
-                            Text("${movedPlayer?.name ?: "Jogador"}: ${origin} → ${destination} • €${transfer.feeEur}", color = WinnerMuted, fontSize = 12.sp)
+                        if (transfers.isNotEmpty()) {
+                            Text("ÚLTIMAS MOVIMENTAÇÕES", color = WinnerMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                            transfers.take(3).forEach { transfer ->
+                                val movedPlayer = players.firstOrNull { it.id == transfer.playerId }
+                                val origin = teams.firstOrNull { it.id == transfer.fromTeamId }?.name ?: "Sem clube anterior"
+                                val destination = teams.firstOrNull { it.id == transfer.toTeamId }?.name ?: "Destino"
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = CardDefaults.cardColors(containerColor = WinnerSurface),
+                                    shape = RoundedCornerShape(14.dp)
+                                ) {
+                                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(movedPlayer?.name ?: "Jogador", color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                            Text(if (transfer.transferType == "EMPRESTIMO") "EMPRÉSTIMO" else "TRANSFERÊNCIA", color = WinnerYellow, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(origin, color = WinnerMuted, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                                            Icon(Icons.Default.ArrowForward, contentDescription = "Para", tint = WinnerYellow, modifier = Modifier.size(16.dp))
+                                            Text(destination, color = Color(0xFFB9D8C6), fontSize = 11.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                                        }
+                                        Text("Taxa: €${transfer.feeEur}", color = WinnerMuted, fontSize = 10.sp)
+                                    }
+                                }
+                            }
                         }
                         if (showPlayerForm) {
                             OutlinedTextField(playerName, { playerName = it }, label = { Text("Nome do jogador") }, modifier = Modifier.fillMaxWidth())
