@@ -148,7 +148,7 @@ private fun HomeContent(
         ) {
             IconButton(onClick = { }) { Icon(Icons.Default.Settings, "Configurações", tint = Color.White, modifier = Modifier.size(30.dp)) }
             Text(
-                when (selectedTab) { 0 -> "Torneios"; 1 -> "Clubes"; 2 -> "Jogadores"; else -> "Localização" },
+                when (selectedTab) { 0 -> "Torneios"; 1 -> "Clubes"; 2 -> "Jogadores"; else -> "Federações" },
                 fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Color.White
             )
             Row {
@@ -160,7 +160,7 @@ private fun HomeContent(
             MainTab(Icons.Default.EmojiEvents, selectedTab == 0, "Torneios") { onTab(0) }
             MainTab(Icons.Default.Groups, selectedTab == 1, "Clubes") { onTab(1) }
             MainTab(Icons.Default.Person, selectedTab == 2, "Jogadores") { onTab(2) }
-            MainTab(Icons.Default.Place, selectedTab == 3, "Localização") { onTab(3) }
+            MainTab(Icons.Default.AccountTree, selectedTab == 3, "Federações") { onTab(3) }
         }
         HorizontalDivider(color = Color(0xFF303030))
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -237,7 +237,7 @@ private fun HomeContent(
                         }
                     }
                 }
-                else -> EmptyWinnerState(Icons.Default.Place, "Localização")
+                else -> FiflManagementPanel(database)
             }
             if (selectedTab == 0 || selectedTab == 1 || selectedTab == 2) {
                 FloatingActionButton(
