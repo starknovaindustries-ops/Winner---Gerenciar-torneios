@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface FederationDao {
-    @Query("SELECT * FROM federations ORDER BY isDefault DESC, name COLLATE NOCASE") fun observeAll(): Flow<List<Federation>>
+    @Query("SELECT * FROM federations ORDER BY organizationLevel, name COLLATE NOCASE") fun observeAll(): Flow<List<Federation>>
     @Insert suspend fun insert(federation: Federation): Long
 }
 @Dao
@@ -40,6 +40,8 @@ interface TransferDao {
 @Dao
 interface CompetitionDao {
     @Query("SELECT * FROM competitions ORDER BY name COLLATE NOCASE") fun observeAll(): Flow<List<Competition>>
+    @Query("SELECT * FROM competitions WHERE id = :id LIMIT 1") suspend fun getById(id: Long): Competition?
+    @Query("SELECT * FROM competitions WHERE competitionCategory = :category ORDER BY id LIMIT 1") suspend fun getByCategory(category: String): Competition?
     @Insert suspend fun insert(competition: Competition): Long
 }
 @Dao
@@ -68,4 +70,10 @@ interface MatchDao {
     @Query("UPDATE matches SET kickoff = :kickoff WHERE id = :matchId") suspend fun setKickoff(matchId: Long, kickoff: Long)
     @Query("UPDATE matches SET homeScore = :homeScore, awayScore = :awayScore, status = 'FINALIZADA' WHERE id = :matchId")
     suspend fun recordResult(matchId: Long, homeScore: Int, awayScore: Int)
+}
+@Dao
+interface SupercupQualificationDao {
+    @Query("SELECT * FROM supercup_qualifications ORDER BY slotType") fun observeAll(): Flow<List<SupercupQualification>>
+    @Query("SELECT * FROM supercup_qualifications ORDER BY slotType") suspend fun getAll(): List<SupercupQualification>
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun replace(qualification: SupercupQualification)
 }
