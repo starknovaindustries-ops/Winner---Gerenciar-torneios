@@ -36,6 +36,10 @@ object FiflDatabaseSeed {
                    WHERE NOT EXISTS (SELECT 1 FROM competitions WHERE name = ?)""",
                 arrayOf(item.name, item.format, federationIds.getValue(item.federationCode), item.category, item.name)
             )
+            db.execSQL(
+                "UPDATE competitions SET format = ?, federationId = ?, competitionCategory = ? WHERE name = ?",
+                arrayOf(item.format, federationIds.getValue(item.federationCode), item.category, item.name)
+            )
         }
 
         db.execSQL(
