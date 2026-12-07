@@ -11,7 +11,7 @@ interface TeamDao {
     @Query("SELECT * FROM teams ORDER BY name COLLATE NOCASE ASC")
     fun observeTeams(): Flow<List<Team>>
     @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun insert(team: Team)
+    suspend fun insert(team: Team): Long
     @Delete
     suspend fun delete(team: Team)
 }
