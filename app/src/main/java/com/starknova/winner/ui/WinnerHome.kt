@@ -1,6 +1,9 @@
 package com.starknova.winner.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -201,13 +204,8 @@ private fun HomeContent(
                         }
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(teams, key = { it.id }) { team ->
-                                Card(colors = CardDefaults.cardColors(containerColor = WinnerSurface), modifier = Modifier.fillMaxWidth()) {
-                                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(if (team.type == "Seleção") Icons.Default.Flag else Icons.Default.Shield, null, tint = WinnerYellow)
-                                        Spacer(Modifier.width(12.dp))
-                                        Column { Text(team.name, color = Color.White, fontWeight = FontWeight.Medium); Text("${team.type} • ${team.country} • OVR ${teamOveralls[team.id] ?: 60}", color = WinnerMuted, fontSize = 12.sp) }
-                                    }
-                                }
+                                ClubManagementCard(team = team, overall = teamOveralls[team.id] ?: 60)
+
                             }
                         }
                     }
@@ -233,12 +231,8 @@ private fun HomeContent(
                         }
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(players, key = { it.id }) { player ->
-                                Card(colors = CardDefaults.cardColors(containerColor = WinnerSurface), modifier = Modifier.fillMaxWidth()) {
-                                    Column(Modifier.padding(14.dp)) {
-                                        Text(player.name, color = Color.White, fontWeight = FontWeight.Medium)
-                                        Text("${player.position} • ${player.nationality} • OVR ${player.overall} • €${player.marketValueEur}", color = WinnerMuted, fontSize = 12.sp)
-                                    }
-                                }
+                                PlayerManagementCard(player = player)
+
                             }
                         }
                     }
@@ -302,6 +296,113 @@ private fun HomeContent(
             },
             dismissButton = { TextButton(onClick = { showTransferMarket = false }) { Text("Cancelar") } }
         )
+    }
+}
+
+
+@Composable
+private fun ClubManagementCard(team: Team, overall: Int) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = WinnerSurface),
+        border = BorderStroke(1.dp, Color(0xFF294638))
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            if (!team.logoUri.isNullOrBlank()) {
+                AsyncImage(
+                    model = team.logoUri,
+                    contentDescription = "Escudo de ${team.name}",
+                    modifier = Modifier.size(58.dp),
+                    contentScale = ContentScale.Fit
+                )
+            } else {
+                Box(
+                    Modifier.size(58.dp).background(Color(0xFF244735), RoundedCornerShape(16.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        if (team.type == "Seleção") Icons.Default.Flag else Icons.Default.Shield,
+                        contentDescription = null,
+                        tint = WinnerYellow,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(team.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(
+                    listOf(team.type, team.country).filter { it.isNotBlank() }.joinToString(" • "),
+                    color = WinnerMuted,
+                    fontSize = 11.sp
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("FORÇA DO ELENCO", color = WinnerMuted, fontSize = 9.sp, letterSpacing = 0.8.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text(overall.toString(), color = WinnerYellow, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                }
+                LinearProgressIndicator(
+                    progress = { overall.coerceIn(1, 99) / 99f },
+                    modifier = Modifier.fillMaxWidth().height(5.dp),
+                    color = WinnerYellow,
+                    trackColor = Color(0xFF30443A)
+                )
+            }
+            Icon(Icons.Default.ChevronRight, contentDescription = "Detalhes do clube", tint = WinnerMuted)
+        }
+    }
+}
+
+@Composable
+private fun PlayerManagementCard(player: Player) {
+    val rating = (player.overallCalculated ?: player.overall).coerceIn(1, 99)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = WinnerSurface),
+        border = BorderStroke(1.dp, Color(0xFF294638))
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(
+                Modifier.width(58.dp).background(Color(0xFF244735), RoundedCornerShape(14.dp)).padding(vertical = 9.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(rating.toString(), color = WinnerYellow, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                Text("GER", color = WinnerMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(player.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text(
+                    listOf(player.position.ifBlank { "Posição não definida" }, player.nationality.ifBlank { "Nacionalidade não definida" }).joinToString(" • "),
+                    color = WinnerMuted,
+                    fontSize = 11.sp
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    PlayerMiniAttribute("RIT", player.pace)
+                    PlayerMiniAttribute("FIN", player.shooting)
+                    PlayerMiniAttribute("PAS", player.passing)
+                    PlayerMiniAttribute("DRI", player.dribbling)
+                }
+                Text("Valor de mercado: €${player.marketValueEur}", color = Color(0xFFB9D8C6), fontSize = 10.sp)
+            }
+            Icon(Icons.Default.ChevronRight, contentDescription = "Ficha do jogador", tint = WinnerMuted)
+        }
+    }
+}
+
+@Composable
+private fun PlayerMiniAttribute(label: String, value: Int) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value.coerceIn(0, 99).toString(), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        Text(label, color = WinnerMuted, fontSize = 8.sp)
     }
 }
 
