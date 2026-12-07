@@ -39,7 +39,7 @@ data class Competition(
     val pointsLoss: Int = 0,
     val federationId: Long? = null,
     val logoUri: String? = null,
-    @ColumnInfo(defaultValue = "'LIGA'") val competitionCategory: String = "LIGA"
+    @ColumnInfo(defaultValue = "'LIGA'") val competitionCategory: String = if (format == "COPA") "COPA" else "LIGA"
 )
 
 @Entity(tableName = "seasons")
