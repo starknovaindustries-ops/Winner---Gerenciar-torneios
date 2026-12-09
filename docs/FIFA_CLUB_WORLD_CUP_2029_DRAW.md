@@ -4,29 +4,30 @@
 
 A FIFA Club World Cup 2029 terá, nesta especificação do WINNER:
 
-- 32 clubes participantes.
-- 8 grupos: A, B, C, D, E, F, G e H.
+- 48 clubes participantes.
+- 6 confederações continentais com 8 vagas cada: CONMEBOL, UEFA, CONCACAF, CAF, AFC e OCE.
+- 12 grupos: A, B, C, D, E, F, G, H, I, J, K e L.
 - 4 clubes por grupo.
-- 4 potes com 8 clubes cada.
+- 4 potes com 12 clubes cada.
 - Um clube de cada pote em cada grupo.
 - Fase de grupos em turno único: 3 partidas por clube.
-- Os dois primeiros de cada grupo avançam às oitavas de final.
+- Os dois primeiros de cada grupo e os 8 melhores terceiros colocados avançam às oitavas de final (32 clubes).
 - Mata-mata: oitavas, quartas, semifinais e final.
 
 ## Formação dos potes
 
-Os 32 clubes classificados serão ordenados pelo ranking de clubes do WINNER, calculado antes do sorteio, considerando critérios configuráveis como desempenho continental/nacional recente, títulos e força competitiva. O ranking e seus pesos deverão ser exibidos ao usuário e não podem ser alterados silenciosamente.
+Os 48 clubes classificados serão ordenados pelo ranking de clubes do WINNER, calculado antes do sorteio, considerando critérios configuráveis como desempenho continental/nacional recente, títulos e força competitiva. O ranking e seus pesos deverão ser exibidos ao usuário e não podem ser alterados silenciosamente.
 
-- Pote 1: posições 1–8 do ranking.
-- Pote 2: posições 9–16.
-- Pote 3: posições 17–24.
-- Pote 4: posições 25–32.
+- Pote 1: posições 1–12 do ranking.
+- Pote 2: posições 13–24.
+- Pote 3: posições 25–36.
+- Pote 4: posições 37–48.
 
 A composição dos potes é recalculada para cada edição, usando os clubes efetivamente classificados.
 
 ## Procedimento do sorteio
 
-1. Sortear os oito clubes do Pote 1, alocando um em cada grupo A–H.
+1. Sortear os 12 clubes do Pote 1, alocando um em cada grupo A–L.
 2. Repetir para os potes 2, 3 e 4, nessa ordem.
 3. Cada grupo recebe exatamente um clube de cada pote.
 4. O sorteio deve ser aleatório, auditável e reproduzível a partir de uma semente registrada.
@@ -34,11 +35,12 @@ A composição dos potes é recalculada para cada edição, usando os clubes efe
 
 ## Restrições por confederação
 
-Como referência de procedimento, aplicar a regra de evitar clubes da mesma confederação no mesmo grupo, sempre que a composição dos 32 classificados permitir. A UEFA poderá ter até dois clubes por grupo. As demais confederações terão no máximo um clube por grupo.
+- Cada confederação tem 8 clubes classificados.
+- Evitar dois clubes da mesma confederação no mesmo grupo.
+- Como há 12 grupos e apenas 8 clubes por confederação, cada confederação pode ocupar no máximo 8 grupos, sem necessidade de exceção por quantidade de vagas.
+- O sorteio deve validar as restrições antes de confirmar cada alocação. Se uma combinação tornar o sorteio impossível, deve refazer a tentativa ou explicar o conflito; nunca ignorar as regras silenciosamente.
 
-Se as vagas classificadas produzirem uma combinação que torne essas restrições matematicamente impossíveis, o sorteio deve detectar o conflito, explicar a causa e solicitar uma regra de exceção aprovada; não deve ignorar a restrição silenciosamente.
-
-A referência de procedimento é o sorteio final da Copa do Mundo FIFA 2026, que usa potes, grupos e restrições de confederação, com exceção específica para a UEFA. A adaptação para clubes e ranking WINNER é uma regra do jogo, não uma afirmação de que a FIFA adotará exatamente este regulamento em 2029.
+Essas regras de distribuição são regras do WINNER inspiradas em princípios de sorteios internacionais; não são apresentadas como regulamento oficial da FIFA para 2029.
 
 ## Exemplo ilustrativo de resultado
 
@@ -46,26 +48,27 @@ Os nomes abaixo são fictícios e servem apenas para demonstrar a distribuição
 
 | Grupo | Pote 1 | Pote 2 | Pote 3 | Pote 4 |
 |---|---|---|---|---|
-| A | Clube 01 | Clube 10 | Clube 19 | Clube 28 |
-| B | Clube 02 | Clube 11 | Clube 20 | Clube 29 |
-| C | Clube 03 | Clube 12 | Clube 21 | Clube 30 |
-| D | Clube 04 | Clube 13 | Clube 22 | Clube 31 |
-| E | Clube 05 | Clube 14 | Clube 23 | Clube 32 |
-| F | Clube 06 | Clube 15 | Clube 24 | Clube 25 |
-| G | Clube 07 | Clube 16 | Clube 17 | Clube 26 |
-| H | Clube 08 | Clube 09 | Clube 18 | Clube 27 |
+| A | Clube 01 | Clube 13 | Clube 25 | Clube 37 |
+| B | Clube 02 | Clube 14 | Clube 26 | Clube 38 |
+| C | Clube 03 | Clube 15 | Clube 27 | Clube 39 |
+| D | Clube 04 | Clube 16 | Clube 28 | Clube 40 |
+| E | Clube 05 | Clube 17 | Clube 29 | Clube 41 |
+| F | Clube 06 | Clube 18 | Clube 30 | Clube 42 |
+| G | Clube 07 | Clube 19 | Clube 31 | Clube 43 |
+| H | Clube 08 | Clube 20 | Clube 32 | Clube 44 |
+| I | Clube 09 | Clube 21 | Clube 33 | Clube 45 |
+| J | Clube 10 | Clube 22 | Clube 34 | Clube 46 |
+| K | Clube 11 | Clube 23 | Clube 35 | Clube 47 |
+| L | Clube 12 | Clube 24 | Clube 36 | Clube 48 |
 
 ## Integração com as classificatórias continentais
 
-- Os clubes entram no sorteio da FIFA Club World Cup após conquistarem a vaga na classificatória continental.
-- A regra de 8 clubes por liga nacional e 1 classificado por grupo pertence às classificatórias continentais.
-- O Mundial final permanece com 32 participantes nesta especificação.
-- Portanto, a quantidade de vagas continentais precisa ser limitada/distribuída de modo que o total final seja exatamente 32.
-- O sistema não deve presumir que todos os vencedores de grupos continentais caberão no Mundial: se houver mais de 32, será necessária uma regra de distribuição de vagas ou uma fase adicional de seleção; se houver menos de 32, será necessário definir vagas adicionais.
-- A distribuição das 32 vagas entre CONMEBOL, UEFA, CONCACAF, CAF, AFC e OCE permanece pendente de definição pelo usuário antes da implementação do gerador de classificados.
+- Cada uma das seis confederações entrega exatamente 8 clubes classificados.
+- Total de participantes no Mundial: 48.
+- A regra de 8 clubes por liga nacional pertence à entrada das classificatórias continentais.
+- A fase principal continental terá 8 grupos, com um campeão classificado por grupo.
+- Os clubes entram no sorteio da FIFA Club World Cup após conquistarem a vaga continental.
 
-## Referência externa e distinção
+## Referência e distinção
 
-A FIFA publicou os procedimentos do sorteio da Copa do Mundo de 2026: quatro potes, grupos de quatro e restrições de confederação, com até duas equipes UEFA por grupo. Fonte: https://www.fifa.com/pt/tournaments/mens/worldcup/canadamexicousa2026/articles/procedimentos-sorteio-final-copa-do-mundo-2026-potes.
-
-Este documento adapta esses princípios ao formato de 32 clubes do WINNER e não representa regulamento oficial da FIFA para 2029.
+Este formato de 48 clubes, 12 grupos e avanço dos 8 melhores terceiros é a especificação do WINNER. Não representa regulamento oficial da FIFA para 2029.
