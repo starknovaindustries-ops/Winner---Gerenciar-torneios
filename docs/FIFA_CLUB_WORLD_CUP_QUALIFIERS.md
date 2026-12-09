@@ -6,9 +6,11 @@ A competição classificatória de cada confederação será disputada no ano an
 
 - **Qualifiers:** dezembro do ano anterior ao Mundial.
 - **FIFA Club World Cup:** junho–julho do ano seguinte.
-- **Vagas por liga nacional:** 8 clubes de cada liga nacional participante.
-- **Distribuição:** os clubes classificados pelas ligas nacionais são reunidos em grupos continentais.
-- **Classificação ao Mundial:** o campeão de cada grupo conquista uma vaga na FIFA Club World Cup.
+- **Vagas para o Mundial:** 8 clubes por confederação.
+- **Confederações participantes:** CONMEBOL, UEFA, CONCACAF, CAF, AFC e OCE.
+- **Total de classificados para o Mundial:** 48 clubes (6 × 8).
+- **Vagas por liga nacional na fase classificatória:** 8 clubes de cada liga nacional participante.
+- **Classificação ao Mundial:** cada grupo classificatório continental terá um campeão classificado, até completar as 8 vagas da respectiva confederação.
 
 ## Modelo CONMEBOL
 
@@ -29,30 +31,24 @@ Para o modelo CONMEBOL definido pelo usuário:
 
 ## Adaptação para as demais confederações
 
-A mesma regra de **8 clubes por liga nacional** será aplicada separadamente a:
+A regra de 8 clubes por liga nacional será aplicada separadamente às classificatórias de UEFA, CONCACAF, CAF, AFC e OCE, assim como à CONMEBOL.
 
-- UEFA-FIFA Club World Cup Qualifiers
-- CONCACAF-FIFA Club World Cup Qualifiers
-- CAF-FIFA Club World Cup Qualifiers
-- AFC-FIFA Club World Cup Qualifiers
-- OCE-FIFA Club World Cup Qualifiers
+Cada confederação deve entregar **exatamente 8 classificados** ao Mundial. O formato-base é de 8 grupos continentais, e cada campeão conquista uma das 8 vagas.
 
-Cada confederação terá sua própria competição classificatória, com clubes provenientes das ligas nacionais vinculadas a ela. Os grupos serão identificados sequencialmente (A, B, C e assim por diante), com até 10 clubes por grupo. O vencedor de cada grupo conquista uma vaga no Mundial.
+- Se a confederação tiver 80 participantes (10 ligas × 8 clubes), os 80 clubes são distribuídos em 8 grupos de 10.
+- Se houver mais de 80 participantes, o sistema deverá criar uma fase preliminar para reduzir o campo a 80 clubes antes da fase de grupos.
+- Se houver menos de 80 participantes, os clubes serão distribuídos de forma equilibrada nos 8 grupos, sem inventar participantes; cada grupo ainda deverá ter um campeão.
+- A distribuição e o calendário das fases preliminares deverão ser gerados de acordo com o total real de inscritos.
 
-### Cálculo automático
+## Cálculo e validação automáticos
 
-Para cada confederação:
+- Participantes iniciais = número de ligas nacionais cadastradas na confederação × 8.
+- Vagas para o Mundial = sempre 8 por confederação.
+- Grupos da fase principal = 8 (A–H).
+- Classificados = primeiro colocado de cada grupo.
+- Total geral de classificados = 48 clubes.
 
-- Total de participantes = número de ligas nacionais participantes × 8.
-- Quantidade de grupos = arredondamento para cima do total de participantes ÷ 10.
-- Cada grupo terá até 10 clubes; se a divisão não for exata, o último grupo poderá ter menos de 10.
-- Vagas no Mundial = quantidade de grupos, pois cada grupo classifica um campeão.
-
-O sistema deve distribuir os clubes de forma equilibrada entre os grupos, sem ultrapassar 10 clubes por grupo.
-
-## Dados ainda necessários para a geração definitiva
-
-O usuário aprovou a regra de 8 vagas por liga nacional para todas as confederações listadas. Ainda não foi fornecida a relação completa de ligas nacionais participantes de cada confederação. Portanto, o WINNER não deve inventar essa lista nem fixar antecipadamente o número final de grupos ou vagas de cada continente. Esses números serão calculados automaticamente quando as ligas nacionais forem cadastradas.
+O sistema deve validar que nenhuma confederação entregue mais ou menos de 8 clubes à fase final do Mundial.
 
 ## Regras de integridade
 
@@ -60,4 +56,4 @@ O usuário aprovou a regra de 8 vagas por liga nacional para todas as confedera�
 - Não alterar os nomes originais das competições já cadastradas no catálogo.
 - Não confundir a classificatória continental com a fase final da FIFA Club World Cup.
 - Manter o ano da classificatória sempre um ano antes do Mundial correspondente.
-- Preservar a regra aprovada: 8 clubes por liga nacional e 1 classificado por grupo.
+- Preservar 8 vagas por liga nacional na entrada da classificatória e 8 vagas por confederação na fase final do Mundial.
