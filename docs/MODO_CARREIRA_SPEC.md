@@ -95,3 +95,32 @@ Também considerar personalidade, formações preferidas, estilo tático, histó
 3. Criar fundação de domínio e persistência sem alterar telas.
 4. Construir testes unitários dos ciclos principais antes da integração visual.
 5. Aguardar os desenhos do Canvas para desenhar navegação e componentes.
+
+## Direção visual do Modo Carreira — referência enviada pelo usuário
+A interface deve seguir a organização de um painel de gestão esportiva moderno, inspirada na referência visual enviada em 08/12/2026, sem copiar literalmente marcas, logotipos ou elementos proprietários.
+
+### Linguagem visual
+- Tema escuro, com base azul-marinho/preto e acentos roxos.
+- Navegação principal superior para áreas da carreira.
+- Layout de dashboard com painéis e cartões de informação distribuídos em colunas.
+- Hierarquia clara, densidade informativa e leitura rápida, mantendo identidade visual própria do WINNER.
+
+### Painéis e informações
+- Mensagens e notificações: comunicados, relatórios de olheiros, atualizações do elenco, preparação de jogos e notícias.
+- Notícias principais e acontecimentos do universo do futebol.
+- Próximos jogos e compromissos.
+- Resumo do clube/equipe: forma recente e desempenho.
+- Competições e resultados recentes.
+- Classificação da competição atual.
+- Calendário da temporada com jogos e eventos.
+
+### Comportamento dinâmico
+Os painéis devem refletir os dados reais do save ativo e atualizar conforme o tempo avança e os eventos são processados: resultados, contratações, lesões, suspensões, notícias, classificação, calendário, moral, finanças e decisões da diretoria. Evitar conteúdo estático ou números decorativos sem vínculo com o estado da carreira.
+
+### Responsividade e interação
+- Adaptar a disposição dos painéis a telas menores sem perder acesso às funções.
+- Cartões e itens relevantes devem abrir suas respectivas áreas de detalhe.
+- Notificações devem levar ao evento ou registro correspondente.
+- O calendário, próximos jogos e classificação devem compartilhar a mesma fonte de dados do save.
+
+A implementação visual permanece bloqueada até o usuário enviar os desenhos próprios do Canvas; esta referência já define a direção visual e o comportamento esperado, mas não autoriza inventar o layout final nem substituir os desenhos do usuário.
