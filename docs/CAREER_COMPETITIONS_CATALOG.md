@@ -59,7 +59,8 @@ Este catálogo registra os nomes e a organização enviados pelo usuário. Os no
 ## Regras de integração
 
 - Este catálogo é a fonte de nomes para a carga inicial do universo do Modo Carreira.
-- Não inferir federação, país, divisão, formato, calendário, vagas ou regras além do que estiver explicitamente indicado acima.
+- Não inferir federação, país, divisão, formato, calendário, vagas ou regras além do que estiver explicitamente indicado acima ou definido em uma especificação aprovada.
 - Os itens com texto após "=" mantêm essa descrição como observação fornecida pelo usuário.
 - A hierarquia FIFL/FFSA/FFB/FFN/FFS e as nove competições descritas em `docs/FIFL_COMPETITIONS.md` são um cadastro separado; não fundir automaticamente os dois catálogos.
+- O formato aprovado para as classificatórias continentais da FIFA Club World Cup está em [FIFA_CLUB_WORLD_CUP_QUALIFIERS.md](FIFA_CLUB_WORLD_CUP_QUALIFIERS.md).
 - Antes de simular temporadas, cada competição deverá receber os metadados operacionais que ainda faltam, sem alterar seu nome original.
