@@ -9,8 +9,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Team::class, Player::class, PlayerRegistration::class, PlayerTransfer::class,
-        Competition::class, Season::class, CompetitionEntry::class, Match::class, Federation::class, LeagueDivision::class, SupercupQualification::class, SquadAssignment::class, TeamTactic::class],
-    version = 9,
+        Competition::class, Season::class, CompetitionEntry::class, Match::class, Federation::class, LeagueDivision::class, SupercupQualification::class, SquadAssignment::class, TeamTactic::class, CareerSave::class, CareerManagerProfile::class, CareerEmployment::class],
+    version = 10,
     exportSchema = false
 )
 abstract class WinnerDatabase : RoomDatabase() {
@@ -27,6 +27,7 @@ abstract class WinnerDatabase : RoomDatabase() {
     abstract fun supercupQualificationDao(): SupercupQualificationDao
     abstract fun squadDao(): SquadDao
     abstract fun teamTacticDao(): TeamTacticDao
+    abstract fun careerDao(): CareerDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -111,6 +112,16 @@ abstract class WinnerDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS career_saves (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, startType TEXT NOT NULL, currentDateMillis INTEGER NOT NULL, createdAtMillis INTEGER NOT NULL, status TEXT NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS career_manager_profiles (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, careerSaveId INTEGER NOT NULL, displayName TEXT NOT NULL, nationality TEXT NOT NULL, role TEXT NOT NULL, tacticalKnowledge INTEGER NOT NULL, leadership INTEGER NOT NULL, motivation INTEGER NOT NULL, playerDevelopment INTEGER NOT NULL, adaptability INTEGER NOT NULL, reputation INTEGER NOT NULL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_career_manager_profiles_careerSaveId ON career_manager_profiles(careerSaveId)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS career_employments (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, careerSaveId INTEGER NOT NULL, teamId INTEGER NOT NULL, role TEXT NOT NULL, startedAtMillis INTEGER NOT NULL, endedAtMillis INTEGER, status TEXT NOT NULL, boardConfidence INTEGER NOT NULL, reasonForDeparture TEXT)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_career_employments_careerSaveId_teamId_startedAtMillis ON career_employments(careerSaveId, teamId, startedAtMillis)")
+            }
+        }
+
         private val DEFAULT_DATA_CALLBACK = object : RoomDatabase.Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
@@ -135,7 +146,7 @@ abstract class WinnerDatabase : RoomDatabase() {
         fun getInstance(context: Context): WinnerDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(context.applicationContext, WinnerDatabase::class.java, "winner_database")
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
             }
     }
 }
