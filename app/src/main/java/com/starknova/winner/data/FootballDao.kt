@@ -30,6 +30,7 @@ interface RegistrationDao {
     @Query("SELECT AVG(COALESCE(p.overallCalculated, p.overall)) FROM player_registrations r INNER JOIN players p ON p.id = r.playerId WHERE r.teamId = :teamId AND r.endDate IS NULL") suspend fun averageOverall(teamId: Long): Double?
     @Query("SELECT * FROM player_registrations WHERE playerId = :playerId AND endDate IS NULL ORDER BY startDate DESC LIMIT 1") suspend fun currentForPlayer(playerId: Long): PlayerRegistration?
     @Query("UPDATE player_registrations SET endDate = :endDate WHERE playerId = :playerId AND endDate IS NULL") suspend fun closeCurrentRegistration(playerId: Long, endDate: Long)
+    @Query("SELECT * FROM player_registrations WHERE teamId = :teamId AND endDate IS NULL ORDER BY startDate DESC") fun observeCurrentForTeam(teamId: Long): Flow<List<PlayerRegistration>>
     @Insert suspend fun insert(registration: PlayerRegistration)
 }
 @Dao
@@ -76,4 +77,35 @@ interface SupercupQualificationDao {
     @Query("SELECT * FROM supercup_qualifications ORDER BY slotType") fun observeAll(): Flow<List<SupercupQualification>>
     @Query("SELECT * FROM supercup_qualifications ORDER BY slotType") suspend fun getAll(): List<SupercupQualification>
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun replace(qualification: SupercupQualification)
+}
+
+
+@Dao
+interface SquadDao {
+    @Query("SELECT * FROM squad_assignments WHERE teamId = :teamId ORDER BY slotIndex")
+    fun observeForTeam(teamId: Long): Flow<List<SquadAssignment>>
+
+    @Query("SELECT * FROM squad_assignments WHERE teamId = :teamId ORDER BY slotIndex")
+    suspend fun getForTeam(teamId: Long): List<SquadAssignment>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveAssignment(assignment: SquadAssignment)
+
+    @Query("DELETE FROM squad_assignments WHERE teamId = :teamId AND slotIndex = :slotIndex")
+    suspend fun clearSlot(teamId: Long, slotIndex: Int)
+
+    @Query("DELETE FROM squad_assignments WHERE teamId = :teamId")
+    suspend fun clearTeam(teamId: Long)
+}
+
+@Dao
+interface TeamTacticDao {
+    @Query("SELECT * FROM team_tactics WHERE teamId = :teamId LIMIT 1")
+    fun observeForTeam(teamId: Long): Flow<TeamTactic?>
+
+    @Query("SELECT * FROM team_tactics WHERE teamId = :teamId LIMIT 1")
+    suspend fun getForTeam(teamId: Long): TeamTactic?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun save(tactic: TeamTactic)
 }

@@ -1,6 +1,9 @@
 package com.starknova.winner.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,16 +27,18 @@ import com.starknova.winner.domain.MatchSimulationService
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 
-private val WinnerBackground = Color(0xFF202020)
-private val WinnerSurface = Color(0xFF242424)
-private val WinnerYellow = Color(0xFFFFB800)
-private val WinnerMuted = Color(0xFF777777)
+private val WinnerBackground = Color(0xFF0B1210)
+private val WinnerSurface = Color(0xFF14211B)
+private val WinnerYellow = Color(0xFF42D392)
+private val WinnerMuted = Color(0xFF9AAFA4)
+private val WinnerSurfaceRaised = Color(0xFF1C2D24)
 
 @Composable
 fun WinnerHome(database: WinnerDatabase) {
     var mainTab by remember { mutableIntStateOf(0) }
     var creating by remember { mutableStateOf(false) }
     var openedCompetition by remember { mutableStateOf<Long?>(null) }
+    var openedTeam by remember { mutableStateOf<Long?>(null) }
     val competitions by database.competitionDao().observeAll().collectAsState(initial = emptyList())
     val teams by database.teamDao().observeTeams().collectAsState(initial = emptyList())
     val players by database.playerDao().observeAll().collectAsState(initial = emptyList())
@@ -43,11 +48,12 @@ fun WinnerHome(database: WinnerDatabase) {
         colorScheme = darkColorScheme(
             background = WinnerBackground,
             surface = WinnerSurface,
+            surfaceVariant = WinnerSurfaceRaised,
             primary = WinnerYellow,
-            onPrimary = Color.Black,
-            secondary = WinnerYellow,
-            onBackground = Color.White,
-            onSurface = Color.White
+            onPrimary = Color(0xFF062116),
+            secondary = Color(0xFF9BE8C3),
+            onBackground = Color(0xFFF4F8F5),
+            onSurface = Color(0xFFF4F8F5)
         )
     ) {
         Surface(Modifier.fillMaxSize(), color = WinnerBackground) {
@@ -66,6 +72,18 @@ fun WinnerHome(database: WinnerDatabase) {
                         }
                     }
                 )
+                openedTeam != null -> {
+                    val selectedTeam = teams.firstOrNull { it.id == openedTeam }
+                    if (selectedTeam != null) {
+                        SquadManagementScreen(
+                            database = database,
+                            team = selectedTeam,
+                            onBack = { openedTeam = null }
+                        )
+                    } else {
+                        EmptyWinnerState(Icons.Default.Groups, "Clube não encontrado")
+                    }
+                }
                 openedCompetition != null -> CompetitionDetails(
                     database = database,
                     competitionId = openedCompetition!!,
@@ -81,6 +99,7 @@ fun WinnerHome(database: WinnerDatabase) {
                     onTab = { mainTab = it },
                     onCreate = { creating = true },
                     onOpenCompetition = { openedCompetition = it },
+                    onOpenTeam = { openedTeam = it },
                     onAddTeam = { name, country, type ->
                         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
                             database.teamDao().insert(Team(name = name, country = country, type = type))
@@ -114,6 +133,7 @@ private fun HomeContent(
     onTab: (Int) -> Unit,
     onCreate: () -> Unit,
     onOpenCompetition: (Long) -> Unit,
+    onOpenTeam: (Long) -> Unit,
     onAddTeam: (String, String, String) -> Unit,
     onAddPlayer: (String, String, String, Int, Long) -> Unit,
     onTransfer: (Long, Long, String, Long) -> Unit
@@ -142,19 +162,23 @@ private fun HomeContent(
 
     Column(Modifier.fillMaxSize().background(WinnerBackground)) {
         Row(
-            Modifier.fillMaxWidth().height(76.dp).padding(horizontal = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = { }) { Icon(Icons.Default.Settings, "Configurações", tint = Color.White, modifier = Modifier.size(30.dp)) }
-            Text(
-                when (selectedTab) { 0 -> "Torneios"; 1 -> "Clubes"; 2 -> "Jogadores"; else -> "Federações" },
-                fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Color.White
-            )
-            Row {
-                IconButton(onClick = { }) { Icon(Icons.Default.Search, "Pesquisar", tint = Color.White, modifier = Modifier.size(29.dp)) }
-                IconButton(onClick = { }) { Icon(Icons.Default.MoreVert, "Mais opções", tint = Color.White) }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.size(34.dp).background(WinnerYellow, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.SportsSoccer, contentDescription = null, tint = Color(0xFF062116), modifier = Modifier.size(22.dp))
+                    }
+                    Text("WINNER", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                }
+                Text(
+                    when (selectedTab) { 0 -> "CENTRAL DE COMPETIÇÕES"; 1 -> "GESTÃO DE CLUBES"; 2 -> "ELENCO E MERCADO"; else -> "ORGANIZAÇÕES E FEDERAÇÕES" },
+                    color = WinnerMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp
+                )
             }
+            IconButton(onClick = { }) { Icon(Icons.Default.Search, "Pesquisar", tint = WinnerMuted, modifier = Modifier.size(25.dp)) }
+            IconButton(onClick = { }) { Icon(Icons.Default.MoreVert, "Mais opções", tint = WinnerMuted) }
         }
         Row(Modifier.fillMaxWidth().height(66.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
             MainTab(Icons.Default.EmojiEvents, selectedTab == 0, "Torneios") { onTab(0) }
@@ -162,7 +186,7 @@ private fun HomeContent(
             MainTab(Icons.Default.Person, selectedTab == 2, "Jogadores") { onTab(2) }
             MainTab(Icons.Default.AccountTree, selectedTab == 3, "Federações") { onTab(3) }
         }
-        HorizontalDivider(color = Color(0xFF303030))
+        HorizontalDivider(color = Color(0xFF263A30), thickness = 1.dp)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (selectedTab) {
                 0 -> {
@@ -195,13 +219,8 @@ private fun HomeContent(
                         }
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(teams, key = { it.id }) { team ->
-                                Card(colors = CardDefaults.cardColors(containerColor = WinnerSurface), modifier = Modifier.fillMaxWidth()) {
-                                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(if (team.type == "Seleção") Icons.Default.Flag else Icons.Default.Shield, null, tint = WinnerYellow)
-                                        Spacer(Modifier.width(12.dp))
-                                        Column { Text(team.name, color = Color.White, fontWeight = FontWeight.Medium); Text("${team.type} • ${team.country} • OVR ${teamOveralls[team.id] ?: 60}", color = WinnerMuted, fontSize = 12.sp) }
-                                    }
-                                }
+                                ClubManagementCard(team = team, overall = teamOveralls[team.id] ?: 60) { onOpenTeam(team.id) }
+
                             }
                         }
                     }
@@ -211,11 +230,31 @@ private fun HomeContent(
                         Text("Jogadores", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                         OutlinedButton(onClick = { showTransferMarket = true }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Default.SwapHoriz, null); Spacer(Modifier.width(8.dp)); Text("MERCADO DE TRANSFERÊNCIAS") }
                         Text("${transfers.size} movimentações registradas no histórico", color = WinnerMuted, fontSize = 12.sp)
-                        transfers.take(3).forEach { transfer ->
-                            val movedPlayer = players.firstOrNull { it.id == transfer.playerId }
-                            val origin = teams.firstOrNull { it.id == transfer.fromTeamId }?.name ?: "Sem clube anterior"
-                            val destination = teams.firstOrNull { it.id == transfer.toTeamId }?.name ?: "Destino"
-                            Text("${movedPlayer?.name ?: "Jogador"}: ${origin} → ${destination} • €${transfer.feeEur}", color = WinnerMuted, fontSize = 12.sp)
+                        if (transfers.isNotEmpty()) {
+                            Text("ÚLTIMAS MOVIMENTAÇÕES", color = WinnerMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                            transfers.take(3).forEach { transfer ->
+                                val movedPlayer = players.firstOrNull { it.id == transfer.playerId }
+                                val origin = teams.firstOrNull { it.id == transfer.fromTeamId }?.name ?: "Sem clube anterior"
+                                val destination = teams.firstOrNull { it.id == transfer.toTeamId }?.name ?: "Destino"
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = CardDefaults.cardColors(containerColor = WinnerSurface),
+                                    shape = RoundedCornerShape(14.dp)
+                                ) {
+                                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(movedPlayer?.name ?: "Jogador", color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                            Text(if (transfer.transferType == "EMPRESTIMO") "EMPRÉSTIMO" else "TRANSFERÊNCIA", color = WinnerYellow, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(origin, color = WinnerMuted, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                                            Icon(Icons.Default.ArrowForward, contentDescription = "Para", tint = WinnerYellow, modifier = Modifier.size(16.dp))
+                                            Text(destination, color = Color(0xFFB9D8C6), fontSize = 11.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                                        }
+                                        Text("Taxa: €${transfer.feeEur}", color = WinnerMuted, fontSize = 10.sp)
+                                    }
+                                }
+                            }
                         }
                         if (showPlayerForm) {
                             OutlinedTextField(playerName, { playerName = it }, label = { Text("Nome do jogador") }, modifier = Modifier.fillMaxWidth())
@@ -227,12 +266,8 @@ private fun HomeContent(
                         }
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(players, key = { it.id }) { player ->
-                                Card(colors = CardDefaults.cardColors(containerColor = WinnerSurface), modifier = Modifier.fillMaxWidth()) {
-                                    Column(Modifier.padding(14.dp)) {
-                                        Text(player.name, color = Color.White, fontWeight = FontWeight.Medium)
-                                        Text("${player.position} • ${player.nationality} • OVR ${player.overall} • €${player.marketValueEur}", color = WinnerMuted, fontSize = 12.sp)
-                                    }
-                                }
+                                PlayerManagementCard(player = player)
+
                             }
                         }
                     }
@@ -299,16 +334,124 @@ private fun HomeContent(
     }
 }
 
+
+@Composable
+private fun ClubManagementCard(team: Team, overall: Int, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = WinnerSurface),
+        border = BorderStroke(1.dp, Color(0xFF294638))
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            if (!team.logoUri.isNullOrBlank()) {
+                AsyncImage(
+                    model = team.logoUri,
+                    contentDescription = "Escudo de ${team.name}",
+                    modifier = Modifier.size(58.dp),
+                    contentScale = ContentScale.Fit
+                )
+            } else {
+                Box(
+                    Modifier.size(58.dp).background(Color(0xFF244735), RoundedCornerShape(16.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        if (team.type == "Seleção") Icons.Default.Flag else Icons.Default.Shield,
+                        contentDescription = null,
+                        tint = WinnerYellow,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(team.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(
+                    listOf(team.type, team.country).filter { it.isNotBlank() }.joinToString(" • "),
+                    color = WinnerMuted,
+                    fontSize = 11.sp
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("FORÇA DO ELENCO", color = WinnerMuted, fontSize = 9.sp, letterSpacing = 0.8.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text(overall.toString(), color = WinnerYellow, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                }
+                LinearProgressIndicator(
+                    progress = { overall.coerceIn(1, 99) / 99f },
+                    modifier = Modifier.fillMaxWidth().height(5.dp),
+                    color = WinnerYellow,
+                    trackColor = Color(0xFF30443A)
+                )
+            }
+            Icon(Icons.Default.ChevronRight, contentDescription = "Detalhes do clube", tint = WinnerMuted)
+        }
+    }
+}
+
+@Composable
+private fun PlayerManagementCard(player: Player) {
+    val rating = (player.overallCalculated ?: player.overall).coerceIn(1, 99)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = WinnerSurface),
+        border = BorderStroke(1.dp, Color(0xFF294638))
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(
+                Modifier.width(58.dp).background(Color(0xFF244735), RoundedCornerShape(14.dp)).padding(vertical = 9.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(rating.toString(), color = WinnerYellow, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                Text("GER", color = WinnerMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(player.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text(
+                    listOf(player.position.ifBlank { "Posição não definida" }, player.nationality.ifBlank { "Nacionalidade não definida" }).joinToString(" • "),
+                    color = WinnerMuted,
+                    fontSize = 11.sp
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    PlayerMiniAttribute("RIT", player.pace)
+                    PlayerMiniAttribute("FIN", player.shooting)
+                    PlayerMiniAttribute("PAS", player.passing)
+                    PlayerMiniAttribute("DRI", player.dribbling)
+                }
+                Text("Valor de mercado: €${player.marketValueEur}", color = Color(0xFFB9D8C6), fontSize = 10.sp)
+            }
+            Icon(Icons.Default.ChevronRight, contentDescription = "Ficha do jogador", tint = WinnerMuted)
+        }
+    }
+}
+
+@Composable
+private fun PlayerMiniAttribute(label: String, value: Int) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value.coerceIn(0, 99).toString(), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        Text(label, color = WinnerMuted, fontSize = 8.sp)
+    }
+}
+
 @Composable
 private fun MainTab(icon: androidx.compose.ui.graphics.vector.ImageVector, selected: Boolean, label: String, onClick: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth(0.25f).fillMaxHeight().clickable(onClick = onClick),
+        Modifier.fillMaxWidth(0.25f).fillMaxHeight().clickable(onClick = onClick).padding(horizontal = 5.dp, vertical = 7.dp)
+            .background(if (selected) Color(0xFF1D3B2D) else Color.Transparent, RoundedCornerShape(12.dp)),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(icon, label, tint = if (selected) WinnerYellow else Color.White, modifier = Modifier.size(29.dp))
-        Spacer(Modifier.height(7.dp))
-        Box(Modifier.fillMaxWidth().height(if (selected) 4.dp else 1.dp).background(if (selected) WinnerYellow else Color.Transparent))
+        Icon(icon, label, tint = if (selected) WinnerYellow else WinnerMuted, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.height(4.dp))
+        Text(label, color = if (selected) Color.White else WinnerMuted, fontSize = 10.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
     }
 }
 
@@ -328,22 +471,27 @@ private fun CompetitionCard(competition: Competition, onClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = WinnerSurface),
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(18.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Icon(Icons.Default.EmojiEvents, null, tint = WinnerYellow, modifier = Modifier.size(43.dp))
-                Text(competition.name, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text("⚽", fontSize = 35.sp)
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(46.dp).background(Color(0xFF244735), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = WinnerYellow, modifier = Modifier.size(27.dp))
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(competition.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text("COMPETIÇÃO • WINNER", color = WinnerMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                }
+                Icon(Icons.Default.ChevronRight, contentDescription = "Abrir competição", tint = WinnerMuted, modifier = Modifier.size(25.dp))
             }
-            Spacer(Modifier.height(18.dp))
-            Icon(Icons.Default.FormatListNumbered, null, tint = Color.White, modifier = Modifier.size(34.dp))
-            Text(if (competition.format == "LIGA") "Liga" else competition.format, color = Color.White, fontSize = 17.sp)
-            Spacer(Modifier.height(15.dp))
-            HorizontalDivider(color = WinnerMuted)
-            Row(Modifier.fillMaxWidth().padding(top = 13.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Icon(Icons.Default.Share, "Compartilhar", tint = Color.White)
-                Icon(Icons.Default.Delete, "Excluir", tint = Color.White)
+            HorizontalDivider(color = Color(0xFF2B4035))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Default.FormatListNumbered, contentDescription = null, tint = WinnerYellow, modifier = Modifier.size(17.dp))
+                Text(if (competition.format == "LIGA") "Liga" else competition.format, color = Color(0xFFE0ECE4), fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.weight(1f))
+                Text("TOQUE PARA GERENCIAR", color = WinnerMuted, fontSize = 9.sp, letterSpacing = 0.7.sp)
             }
         }
     }
