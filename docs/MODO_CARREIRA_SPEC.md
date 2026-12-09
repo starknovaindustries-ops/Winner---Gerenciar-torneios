@@ -123,4 +123,4 @@ Os painéis devem refletir os dados reais do save ativo e atualizar conforme o t
 - Notificações devem levar ao evento ou registro correspondente.
 - O calendário, próximos jogos e classificação devem compartilhar a mesma fonte de dados do save.
 
-A implementação visual permanece bloqueada até o usuário enviar os desenhos próprios do Canvas; esta referência já define a direção visual e o comportamento esperado, mas não autoriza inventar o layout final nem substituir os desenhos do usuário.
+A imagem enviada pelo usuário é a referência visual total e suficiente para iniciar a implementação da interface. Não há desenhos adicionais do Canvas pendentes. Reproduzir a estrutura, a hierarquia dos painéis, a densidade informativa e o comportamento dinâmico da referência, preservando identidade própria do WINNER e sem copiar marcas/logotipos proprietários. Não bloquear o desenvolvimento visual aguardando novos desenhos.
