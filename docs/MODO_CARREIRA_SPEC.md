@@ -7,7 +7,7 @@ Adicionar um Modo Carreira de gestão de futebol, inspirado em simuladores de ge
 - **Gerenciar Torneios:** continua sendo o ambiente independente para cadastrar e administrar federações, competições, clubes, seleções, jogadores, regras e calendários.
 - **Modo Carreira:** ambiente independente no qual o usuário assume uma equipe existente (clube ou seleção), conduz sua carreira e participa das competições disponíveis no universo do jogo.
 - O conteúdo-base do Modo Carreira (clubes, seleções, competições, temporadas e dados associados) será fornecido por implementação/carga de dados do projeto. Não exigir que o usuário monte esse universo manualmente em um editor.
-- Não alterar o desenho das telas nesta etapa. A interface será implementada somente após o usuário enviar seus desenhos e referências do Canvas.
+- O catálogo de competições fornecido pelo usuário está documentado em `docs/CAREER_COMPETITIONS_CATALOG.md`. Preservar os nomes originais e não inferir metadados que não constem na fonte.
 
 ## Inícios de carreira
 1. **Carreira normal:** escolher clube ou seleção existentes, assumir elenco registrado, comissão técnica e calendário competitivo.
@@ -86,15 +86,14 @@ Também considerar personalidade, formações preferidas, estilo tático, histó
 - Separar domínio/simulação, persistência e apresentação.
 - Não misturar dados de carreira com cadastros de torneio sem vínculos explícitos e seguros.
 - Preservar IDs e dados existentes; qualquer alteração no Room exige migration incremental e testes.
-- Não alterar UI antes de receber os desenhos do usuário.
 - Implementar por etapas pequenas, testáveis, sem anunciar APK/build como concluído antes de executar e verificar os testes e a compilação.
 
-## Primeira sequência técnica proposta
+## Primeira sequência técnica
 1. Mapear o modelo atual de equipes, jogadores, registros, contratos, competições, temporadas e partidas.
 2. Definir entidades próprias da carreira: save/campanha, perfil do gestor, vínculo de emprego, estado da temporada e mundo simulado.
-3. Criar fundação de domínio e persistência sem alterar telas.
-4. Construir testes unitários dos ciclos principais antes da integração visual.
-5. Aguardar os desenhos do Canvas para desenhar navegação e componentes.
+3. Criar fundação de domínio e persistência.
+4. Construir testes unitários dos ciclos principais.
+5. Implementar a interface dinâmica seguindo a referência visual total enviada pelo usuário; não aguardar desenhos adicionais.
 
 ## Direção visual do Modo Carreira — referência enviada pelo usuário
 A interface deve seguir a organização de um painel de gestão esportiva moderno, inspirada na referência visual enviada em 08/12/2026, sem copiar literalmente marcas, logotipos ou elementos proprietários.
@@ -122,5 +121,3 @@ Os painéis devem refletir os dados reais do save ativo e atualizar conforme o t
 - Cartões e itens relevantes devem abrir suas respectivas áreas de detalhe.
 - Notificações devem levar ao evento ou registro correspondente.
 - O calendário, próximos jogos e classificação devem compartilhar a mesma fonte de dados do save.
-
-A imagem enviada pelo usuário é a referência visual total e suficiente para iniciar a implementação da interface. Não há desenhos adicionais do Canvas pendentes. Reproduzir a estrutura, a hierarquia dos painéis, a densidade informativa e o comportamento dinâmico da referência, preservando identidade própria do WINNER e sem copiar marcas/logotipos proprietários. Não bloquear o desenvolvimento visual aguardando novos desenhos.
