@@ -6,6 +6,8 @@ import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -24,6 +26,8 @@ import androidx.compose.ui.unit.sp
 import com.starknova.winner.data.*
 import com.starknova.winner.domain.StandingsCalculator
 import com.starknova.winner.domain.MatchSimulationService
+import com.starknova.winner.domain.stages.CompetitionStageService
+import com.starknova.winner.domain.stages.StageEngine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 
@@ -588,6 +592,14 @@ private fun CompetitionDetails(database: WinnerDatabase, competitionId: Long, on
     val scope = rememberCoroutineScope()
     var table by remember { mutableStateOf(emptyList<com.starknova.winner.domain.StandingRow>()) }
     var showClubPicker by remember { mutableStateOf(false) }
+    val stages by database.competitionStageDao().observeForCompetition(competitionId).collectAsState(initial = emptyList())
+    var showStageEditor by remember { mutableStateOf(false) }
+    var advanceMessage by remember { mutableStateOf<String?>(null) }
+    var groupTables by remember { mutableStateOf(emptyMap<String, List<com.starknova.winner.domain.StandingRow>>()) }
+
+    if (showStageEditor) {
+        StageEditorDialog(database, competitionId, stages, locked = matches.isNotEmpty(), onDismiss = { showStageEditor = false })
+    }
 
     Column(Modifier.fillMaxSize().background(WinnerBackground)) {
         Row(Modifier.fillMaxWidth().height(76.dp).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -612,7 +624,7 @@ private fun CompetitionDetails(database: WinnerDatabase, competitionId: Long, on
         HorizontalDivider(color = Color(0xFF353535))
         when (detailTab) {
             0 -> {
-                Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text("Nome", color = WinnerMuted)
                     Text(competition?.name ?: "", color = Color.White, fontSize = 22.sp)
                     HorizontalDivider(color = WinnerMuted)
@@ -624,6 +636,18 @@ private fun CompetitionDetails(database: WinnerDatabase, competitionId: Long, on
                     Text("${competition?.pointsWin ?: 3} / ${competition?.pointsDraw ?: 1} / ${competition?.pointsLoss ?: 0}", color = Color.White)
                     Text("Critérios de classificação", color = WinnerMuted)
                     Text("Total de pontos • Saldo de gols • Gols marcados", color = Color.White)
+                    HorizontalDivider(color = WinnerMuted)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Fases", color = WinnerMuted)
+                        TextButton(onClick = { showStageEditor = true }) { Text(if (matches.isEmpty()) "EDITAR FASES" else "VER FASES", color = WinnerYellow) }
+                    }
+                    if (stages.isEmpty()) Text("Nenhuma fase configurada. Toque em EDITAR FASES para montar a competição.", color = WinnerMuted)
+                    stages.forEach { stage ->
+                        Column {
+                            Text("${stage.orderIndex}. ${stage.name} • ${stageTypeLabel(stage.type)}", color = Color.White, fontSize = 16.sp)
+                            Text(stageSummary(stage), color = WinnerMuted, fontSize = 13.sp)
+                        }
+                    }
                 }
             }
             1 -> {
@@ -662,20 +686,40 @@ private fun CompetitionDetails(database: WinnerDatabase, competitionId: Long, on
                 }
             }
             2 -> {
-                Column(Modifier.fillMaxSize().padding(16.dp)) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("CLASSIFICAÇÃO", color = Color.White, fontWeight = FontWeight.Bold)
                         IconButton(onClick = {
                             scope.launch {
                                 val rule = competition
                                 table = StandingsCalculator.calculate(entries.map { it.teamId }, matches.filter { it.stage == "REGULAR" && it.status == "FINALIZADA" }, rule?.pointsWin ?: 3, rule?.pointsDraw ?: 1, rule?.pointsLoss ?: 0)
+                                groupTables = matches.filter { it.stage == CompetitionStageService.STAGE_GROUP }
+                                    .groupBy { it.groupName ?: "?" }.toSortedMap()
+                                    .mapValues { (_, groupMatches) ->
+                                        StandingsCalculator.calculate(
+                                            groupMatches.flatMap { listOf(it.homeTeamId, it.awayTeamId) }.distinct(), groupMatches,
+                                            rule?.pointsWin ?: 3, rule?.pointsDraw ?: 1, rule?.pointsLoss ?: 0
+                                        )
+                                    }
                             }
                         }) { Icon(Icons.Default.Refresh, null, tint = Color.White) }
                     }
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Clube", color = WinnerMuted); Text("PTS  J  SG", color = WinnerMuted)
                     }
-                    if (table.isEmpty()) Text("Atualize a classificação para calcular os dados dos jogos.", color = WinnerMuted)
+                    if (table.isEmpty() && groupTables.isEmpty()) Text("Atualize a classificação para calcular os dados dos jogos.", color = WinnerMuted)
+                    groupTables.forEach { (groupName, rows) ->
+                        Text("Grupo $groupName", color = WinnerYellow, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
+                        rows.forEachIndexed { index, row ->
+                            val team = teams.firstOrNull { it.id == row.teamId }
+                            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("${index + 1}", color = WinnerYellow, modifier = Modifier.width(28.dp))
+                                Text(team?.name ?: "Equipe", color = Color.White, modifier = Modifier.weight(1f))
+                                Text("${row.points}   ${row.played}   ${row.goalDifference}", color = Color.White)
+                            }
+                            HorizontalDivider(color = Color(0xFF353535))
+                        }
+                    }
                     table.forEachIndexed { index, row ->
                         val team = teams.firstOrNull { it.id == row.teamId }
                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -689,6 +733,31 @@ private fun CompetitionDetails(database: WinnerDatabase, competitionId: Long, on
             }
             3 -> {
                 Column(Modifier.fillMaxSize().padding(16.dp)) {
+                    if (season != null && stages.isNotEmpty()) {
+                        Button(
+                            onClick = {
+                                scope.launch {
+                                    advanceMessage = try {
+                                        CompetitionStageService.advance(database, season.id).message
+                                    } catch (e: IllegalArgumentException) {
+                                        e.message ?: "Não foi possível avançar a fase."
+                                    } catch (e: IllegalStateException) {
+                                        e.message ?: "Não foi possível avançar a fase."
+                                    }
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = WinnerYellow, contentColor = Color.Black)
+                        ) { Text("AVANÇAR FASE") }
+                        advanceMessage?.let { Text(it, color = WinnerMuted, modifier = Modifier.padding(vertical = 6.dp)) }
+                        if (matches.any { it.stage.startsWith("KO_") }) {
+                            TextButton(onClick = {
+                                scope.launch {
+                                    val decided = CompetitionStageService.settleAllTies(database, season.id)
+                                    advanceMessage = "$decided confronto(s) decidido(s) nos pênaltis."
+                                }
+                            }) { Text("DECIDIR EMPATES NOS PÊNALTIS", color = WinnerYellow) }
+                        }
+                    }
                     if (season != null && matches.any { it.kickoff == null }) {
                         Button(onClick = { scope.launch { MatchSimulationService.scheduleSeason(database, season.id, System.currentTimeMillis()) } }, colors = ButtonDefaults.buttonColors(containerColor = WinnerYellow, contentColor = Color.Black)) {
                             Text("GERAR CALENDÁRIO SIMULADO")
@@ -703,15 +772,19 @@ private fun CompetitionDetails(database: WinnerDatabase, competitionId: Long, on
                                 val away = teams.firstOrNull { it.id == match.awayTeamId }?.name ?: "Fora"
                                 Card(colors = CardDefaults.cardColors(containerColor = WinnerSurface)) {
                                     Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        matchStageLabel(match, matches)?.let { Text(it, color = WinnerMuted, fontSize = 12.sp) }
+                                        if (match.status == CompetitionStageService.STATUS_BYE) {
+                                            Text("$home avança direto", color = Color.White)
+                                        } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                             Text(home, color = Color.White)
-                                            Text(if (match.status == "FINALIZADA") "${match.homeScore} x ${match.awayScore}" else "vs", color = WinnerYellow)
+                                            val penalties = if (match.homePenalties != null && match.awayPenalties != null) " (${match.homePenalties} x ${match.awayPenalties} pên.)" else ""
+                                            Text(if (match.status == "FINALIZADA") "${match.homeScore} x ${match.awayScore}$penalties" else "vs", color = WinnerYellow)
                                             Text(away, color = Color.White)
                                         }
                                         if (match.kickoff != null) {
                                             Text(java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale("pt", "BR")).format(java.util.Date(match.kickoff)), color = WinnerMuted, fontSize = 12.sp)
                                         }
-                                        if (match.status != "FINALIZADA") {
+                                        if (match.status != "FINALIZADA" && match.status != CompetitionStageService.STATUS_BYE) {
                                             TextButton(onClick = { scope.launch { MatchSimulationService.simulate(database, match.id) } }) {
                                                 Text("SIMULAR PARTIDA • OVR", color = WinnerYellow)
                                             }
@@ -727,4 +800,18 @@ private fun CompetitionDetails(database: WinnerDatabase, competitionId: Long, on
             else -> EmptyWinnerState(Icons.Default.ShowChart, "Os gráficos aparecerão com o andamento da competição")
         }
     }
+}
+
+private fun matchStageLabel(match: Match, all: List<Match>): String? = when {
+    match.stage == CompetitionStageService.STAGE_GROUP -> "Grupo ${match.groupName ?: ""}".trim()
+    match.stage.startsWith("KO_") -> {
+        val base = match.stage.removePrefix("KO_").toIntOrNull()?.let { StageEngine.roundLabel(it) } ?: "Mata-mata"
+        val twoLegs = all.any { it.stage == match.stage && it.tieNumber == match.tieNumber && it.leg == 2 }
+        when {
+            !twoLegs -> base
+            match.leg == 2 -> "$base • volta"
+            else -> "$base • ida"
+        }
+    }
+    else -> null
 }

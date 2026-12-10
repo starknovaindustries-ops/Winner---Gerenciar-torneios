@@ -29,6 +29,8 @@ object MatchSimulationService {
         val awayExpected = (1.25 / relative).coerceIn(0.20, 3.0)
         val result = Result(poisson(homeExpected, random), poisson(awayExpected, random), home, away)
         database.matchDao().recordResult(match.id, result.homeGoals, result.awayGoals)
+        // Mata-mata: se o agregado terminou empatado, decide nos pênaltis.
+        com.starknova.winner.domain.stages.CompetitionStageService.settleTie(database, match.id, random)
         return result
     }
 

@@ -49,7 +49,14 @@ data class Season(@PrimaryKey(autoGenerate = true) val id: Long = 0, val competi
 data class CompetitionEntry(@PrimaryKey(autoGenerate = true) val id: Long = 0, val seasonId: Long, val teamId: Long)
 
 @Entity(tableName = "matches")
-data class Match(@PrimaryKey(autoGenerate = true) val id: Long = 0, val seasonId: Long, val homeTeamId: Long, val awayTeamId: Long, val kickoff: Long? = null, val round: Int = 1, val status: String = "AGENDADA", val homeScore: Int? = null, val awayScore: Int? = null, @ColumnInfo(defaultValue = "'REGULAR'") val stage: String = "REGULAR")
+data class Match(@PrimaryKey(autoGenerate = true) val id: Long = 0, val seasonId: Long, val homeTeamId: Long, val awayTeamId: Long, val kickoff: Long? = null, val round: Int = 1, val status: String = "AGENDADA", val homeScore: Int? = null, val awayScore: Int? = null, @ColumnInfo(defaultValue = "'REGULAR'") val stage: String = "REGULAR",
+    val stageId: Long? = null,
+    val groupName: String? = null,
+    @ColumnInfo(defaultValue = "1") val leg: Int = 1,
+    @ColumnInfo(defaultValue = "0") val tieNumber: Int = 0,
+    val homePenalties: Int? = null,
+    val awayPenalties: Int? = null
+)
 
 @Entity(
     tableName = "supercup_qualifications",
@@ -83,4 +90,26 @@ data class TeamTactic(
     @PrimaryKey val teamId: Long,
     val formation: String = "4-3-3",
     val tacticalStyle: String = "EQUILIBRADO"
+)
+
+/**
+ * Uma fase da competição, na ordem em que acontece (orderIndex). type: GROUPS, LEAGUE ou KNOCKOUT.
+ * homeAway: jogos de ida e volta (em GROUPS/LEAGUE = turno e returno).
+ * singleFinal: no mata-mata, a final é jogo único mesmo com homeAway = true.
+ */
+@Entity(
+    tableName = "competition_stages",
+    indices = [Index(value = ["competitionId", "orderIndex"], unique = true)]
+)
+data class CompetitionStage(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val competitionId: Long,
+    val orderIndex: Int,
+    val name: String,
+    val type: String,
+    val groupCount: Int = 0,
+    val teamsPerGroup: Int = 0,
+    val advance: Int = 0,
+    val homeAway: Boolean = false,
+    val singleFinal: Boolean = true
 )

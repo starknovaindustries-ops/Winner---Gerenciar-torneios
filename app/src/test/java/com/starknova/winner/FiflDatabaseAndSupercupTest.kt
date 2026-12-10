@@ -38,15 +38,21 @@ class FiflDatabaseAndSupercupTest {
         val federations = database.federationDao().observeAll().first()
         val byCode = federations.filter { it.code != null }.associateBy { it.code }
 
-        assertEquals(5, byCode.size)
+        assertTrue(byCode.keys.containsAll(listOf("FIFL", "FFSA", "FFB", "FFN", "FFS")))
         assertEquals("FIFL", byCode["FIFL"]?.code)
         assertEquals(byCode["FIFL"]?.id, byCode["FFSA"]?.parentFederationId)
         assertEquals(byCode["FFSA"]?.id, byCode["FFB"]?.parentFederationId)
         assertEquals(byCode["FFB"]?.id, byCode["FFN"]?.parentFederationId)
         assertEquals(byCode["FFB"]?.id, byCode["FFS"]?.parentFederationId)
 
-        val competitions = database.competitionDao().observeAll().first()
+        val allCompetitions = database.competitionDao().observeAll().first()
+        val originalNames = setOf(
+            "Supercopa dos Campeões", "Liga Nordeste", "Copa do Nordeste", "Liga Norte", "Copa Norte",
+            "Liga Sudeste", "Copa Sudeste", "Liga Sul", "Copa Sul"
+        )
+        val competitions = allCompetitions.filter { it.name in originalNames }
         assertEquals(9, competitions.size)
+        assertTrue(allCompetitions.size > 9)
         assertEquals("FFB", federations.first { it.id == competitions.first { c -> c.competitionCategory == "SUPERCOPA" }.federationId }.code)
         assertEquals(4, competitions.count { it.competitionCategory == "LIGA" })
         assertEquals(4, competitions.count { it.competitionCategory == "COPA" })

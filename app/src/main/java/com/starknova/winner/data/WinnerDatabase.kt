@@ -9,8 +9,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Team::class, Player::class, PlayerRegistration::class, PlayerTransfer::class,
-        Competition::class, Season::class, CompetitionEntry::class, Match::class, Federation::class, LeagueDivision::class, SupercupQualification::class, SquadAssignment::class, TeamTactic::class],
-    version = 9,
+        Competition::class, Season::class, CompetitionEntry::class, Match::class, Federation::class, LeagueDivision::class, SupercupQualification::class, SquadAssignment::class, TeamTactic::class, CompetitionStage::class],
+    version = 10,
     exportSchema = false
 )
 abstract class WinnerDatabase : RoomDatabase() {
@@ -27,6 +27,7 @@ abstract class WinnerDatabase : RoomDatabase() {
     abstract fun supercupQualificationDao(): SupercupQualificationDao
     abstract fun squadDao(): SquadDao
     abstract fun teamTacticDao(): TeamTacticDao
+    abstract fun competitionStageDao(): CompetitionStageDao
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -111,6 +112,20 @@ abstract class WinnerDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE matches ADD COLUMN stageId INTEGER")
+                db.execSQL("ALTER TABLE matches ADD COLUMN groupName TEXT")
+                db.execSQL("ALTER TABLE matches ADD COLUMN leg INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE matches ADD COLUMN tieNumber INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE matches ADD COLUMN homePenalties INTEGER")
+                db.execSQL("ALTER TABLE matches ADD COLUMN awayPenalties INTEGER")
+                db.execSQL("CREATE TABLE IF NOT EXISTS competition_stages (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, competitionId INTEGER NOT NULL, orderIndex INTEGER NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL, groupCount INTEGER NOT NULL, teamsPerGroup INTEGER NOT NULL, advance INTEGER NOT NULL, homeAway INTEGER NOT NULL, singleFinal INTEGER NOT NULL)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_competition_stages_competitionId_orderIndex ON competition_stages(competitionId, orderIndex)")
+                CompetitionCatalogSeed.seed(db)
+            }
+        }
+
         private val DEFAULT_DATA_CALLBACK = object : RoomDatabase.Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
@@ -122,6 +137,7 @@ abstract class WinnerDatabase : RoomDatabase() {
                 db.execSQL("INSERT INTO league_divisions (federationId, tier, name, clubsCount, regularRounds, promotionSpots, titlePlayoffSpots, relegationSpots, promotionTargetTier, relegationTargetTier, seasonFormat) VALUES (1, 5, '5th Division', 10, 18, 4, 4, 4, 4, 6, 'double_round_robin')")
                 db.execSQL("INSERT INTO league_divisions (federationId, tier, name, clubsCount, regularRounds, promotionSpots, titlePlayoffSpots, relegationSpots, promotionTargetTier, relegationTargetTier, seasonFormat) VALUES (1, 6, '6th Division', 10, 18, 4, 4, 0, 5, NULL, 'double_round_robin')")
                 FiflDatabaseSeed.seed(db)
+                CompetitionCatalogSeed.seed(db)
             }
         }
 
@@ -135,7 +151,7 @@ abstract class WinnerDatabase : RoomDatabase() {
         fun getInstance(context: Context): WinnerDatabase =
             INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(context.applicationContext, WinnerDatabase::class.java, "winner_database")
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10).addCallback(DEFAULT_DATA_CALLBACK).build().also { INSTANCE = it }
             }
     }
 }

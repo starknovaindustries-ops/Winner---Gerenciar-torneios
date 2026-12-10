@@ -71,6 +71,17 @@ interface MatchDao {
     @Query("UPDATE matches SET kickoff = :kickoff WHERE id = :matchId") suspend fun setKickoff(matchId: Long, kickoff: Long)
     @Query("UPDATE matches SET homeScore = :homeScore, awayScore = :awayScore, status = 'FINALIZADA' WHERE id = :matchId")
     suspend fun recordResult(matchId: Long, homeScore: Int, awayScore: Int)
+    @Query("UPDATE matches SET homeScore = :homeScore, awayScore = :awayScore, homePenalties = :homePenalties, awayPenalties = :awayPenalties, status = 'FINALIZADA' WHERE id = :matchId")
+    suspend fun recordResultWithPenalties(matchId: Long, homeScore: Int, awayScore: Int, homePenalties: Int?, awayPenalties: Int?)
+    @Query("SELECT * FROM matches WHERE seasonId = :seasonId AND stageId = :stageId ORDER BY round, tieNumber, leg, id") suspend fun getForStage(seasonId: Long, stageId: Long): List<Match>
+    @Query("SELECT MAX(round) FROM matches WHERE seasonId = :seasonId") suspend fun maxRound(seasonId: Long): Int?
+}
+@Dao
+interface CompetitionStageDao {
+    @Query("SELECT * FROM competition_stages WHERE competitionId = :competitionId ORDER BY orderIndex") fun observeForCompetition(competitionId: Long): Flow<List<CompetitionStage>>
+    @Query("SELECT * FROM competition_stages WHERE competitionId = :competitionId ORDER BY orderIndex") suspend fun getForCompetition(competitionId: Long): List<CompetitionStage>
+    @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insertAll(stages: List<CompetitionStage>)
+    @Query("DELETE FROM competition_stages WHERE competitionId = :competitionId") suspend fun deleteForCompetition(competitionId: Long)
 }
 @Dao
 interface SupercupQualificationDao {

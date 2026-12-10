@@ -48,7 +48,7 @@ object FiflDatabaseSeed {
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_supercup_qualifications_slotType ON supercup_qualifications(slotType)")
     }
 
-    private fun ensureFederation(
+    internal fun ensureFederation(
         db: SupportSQLiteDatabase,
         code: String,
         name: String,
