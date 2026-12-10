@@ -1,4 +1,4 @@
-name: Extract WINNER etapa 1
+name: Extract WINNER etapa 1 (one-time)
 
 on:
   push:
